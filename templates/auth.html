@@ -132,6 +132,33 @@ input.bad{border-color:var(--bad);box-shadow:0 0 0 4px #d6454522}
 .loader .dots3 i:nth-child(2){animation-delay:.2s}.loader .dots3 i:nth-child(3){animation-delay:.4s}
 @keyframes ldot{0%,80%,100%{opacity:.25}40%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.loader img,.loader .tick,.loader .dots3 i{animation:none}}
+
+/* ================= pipe weight calculator: button + pop-up card ================= */
+.calc-btn{display:inline-flex;align-items:center;justify-content:center;gap:0;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #ffffff30;background:#ffffff0f;color:#e6e9ff;cursor:pointer;transition:background .2s,border-color .2s,transform .15s,box-shadow .2s}
+.calc-btn svg{width:17px;height:17px}
+.calc-btn:hover{background:var(--orange);border-color:var(--orange);color:#fff;transform:translateY(-2px);box-shadow:0 6px 16px #f1530766}
+.calc-btn:focus-visible{outline:2px solid var(--orange2);outline-offset:2px}
+.badges .calc-btn{margin-left:2px}
+/* small screens: the left hero panel is hidden, so the same button sits in the corner of the card */
+.calc-btn.in-card{display:none;position:absolute;top:16px;right:14px;width:40px;height:40px;border:0;background:linear-gradient(135deg,var(--orange),#c23e07);color:#fff;box-shadow:0 6px 16px #f1530755;z-index:2}
+.calc-btn.in-card svg{width:20px;height:20px}
+@media(max-width:900px){.calc-btn.in-card{display:inline-flex}}
+
+.cmodal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+ background:#04082e99;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+.cmodal.open{opacity:1;visibility:visible}
+.ccard{position:relative;display:flex;flex-direction:column;width:min(1280px,100%);height:min(740px,100%);background:#e9edfb;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px #04082e99;transform:translateY(22px) scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.cmodal.open .ccard{transform:none}
+.ccard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;z-index:2;background:linear-gradient(90deg,var(--blue),var(--orange),var(--blue))}
+.chead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 10px 18px;background:var(--blue2);color:#fff}
+.chead b{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.01em}
+.chead b svg{width:18px;height:18px;color:var(--orange2)}
+.cx{width:34px;height:34px;border:0;border-radius:50%;background:#ffffff1f;color:#fff;font-size:16px;line-height:1;cursor:pointer;transition:background .2s,transform .15s}
+.cx:hover{background:var(--orange)}.cx:active{transform:scale(.94)}
+.cx:focus-visible{outline:2px solid var(--orange2);outline-offset:2px}
+.cframe{flex:1 1 auto;min-height:0;width:100%;border:0;background:#e9edfb}
+@media(max-width:600px){.cmodal{padding:0}.ccard{width:100%;height:100%;border-radius:0}}
+@media(prefers-reduced-motion:reduce){.cmodal,.ccard{transition:none}}
 </style></head><body>
 
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -162,10 +189,11 @@ input.bad{border-color:var(--bad);box-shadow:0 0 0 4px #d6454522}
   <div><b data-n="55800">0</b><span>Tons Annual Sales</span></div>
   <div><b data-n="3">0</b><span>Acres Warehouse</span></div>
  </div>
- <div class="badges"><span>✔ ISO 9001:2015</span><span>✔ Authorised Dealer</span><span>✔ Ready Stock</span></div>
+ <div class="badges"><span>✔ ISO 9001:2015</span><span>✔ Authorised Dealer</span><span>✔ Ready Stock</span><button type="button" class="calc-btn" data-calc-open aria-label="Open pipe weight calculator" title="Pipe Weight Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01"/></svg></button></div>
 </section>
 
 <main class="card" id="card">
+<button type="button" class="calc-btn in-card" data-calc-open aria-label="Open pipe weight calculator" title="Pipe Weight Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01"/></svg></button>
 <img class="logo" src="/static/logo.png" alt="Shreeji SteelTubes Pvt. Ltd.">
 <h1>Welcome 🙏</h1><p class="sub">Tell us a little about yourself to start chatting</p>
 
@@ -191,6 +219,12 @@ input.bad{border-color:var(--bad);box-shadow:0 0 0 4px #d6454522}
 
 <p class="foot">Shreeji SteelTubes Pvt. Ltd. &middot; House of Quality Steel Tubes</p>
 </main>
+</div>
+<div class="cmodal" id="calcModal" role="dialog" aria-modal="true" aria-labelledby="calcTitle" aria-hidden="true">
+ <div class="ccard">
+  <div class="chead"><b id="calcTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01"/></svg>Pipe Weight Calculator</b><button type="button" class="cx" id="calcClose" aria-label="Close calculator" title="Close">&#10005;</button></div>
+  <iframe class="cframe" id="calcFrame" title="Pipe Weight Calculator" data-src="/static/calculator.html"></iframe>
+ </div>
 </div>
 <script>
 /* opening loader - ticking countdown, then fades out on its own */
@@ -246,4 +280,19 @@ document.querySelectorAll('.stats b').forEach(function(b){var n=+b.dataset.n,s=n
  function step(ts){st=st||ts;var p=Math.min((ts-st)/1500,1),e=1-Math.pow(1-p,3);b.innerHTML=Math.round(n*e).toLocaleString('en-IN')+'<i>'+s+'</i>';if(p<1)requestAnimationFrame(step)}
  requestAnimationFrame(step)});
 })();
-</script></body></html>
+</script><script>
+/* pipe weight calculator pop-up - the calculator page is loaded only the first time it is opened */
+(function(){
+var m=document.getElementById('calcModal'),fr=document.getElementById('calcFrame'),x=document.getElementById('calcClose'),last=null;
+function open(ev){last=ev&&ev.currentTarget||document.activeElement;if(!fr.getAttribute('src'))fr.setAttribute('src',fr.dataset.src);
+ m.classList.add('open');m.setAttribute('aria-hidden','false');setTimeout(function(){x.focus()},50)}
+function close(){m.classList.remove('open');m.setAttribute('aria-hidden','true');if(last&&last.focus)last.focus()}
+document.querySelectorAll('[data-calc-open]').forEach(function(b){b.addEventListener('click',open)});
+x.addEventListener('click',close);
+m.addEventListener('mousedown',function(e){if(e.target===m)close()});
+function esc(e){if(e.key==='Escape'&&m.classList.contains('open'))close()}
+document.addEventListener('keydown',esc);
+fr.addEventListener('load',function(){try{fr.contentWindow.document.addEventListener('keydown',esc)}catch(e){}});
+})();
+</script>
+</body></html>
