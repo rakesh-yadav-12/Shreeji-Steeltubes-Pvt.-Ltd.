@@ -143,6 +143,18 @@ input.bad{border-color:var(--bad);box-shadow:0 0 0 4px #d6454522}
 .calc-btn.in-card{display:none;position:absolute;top:16px;right:14px;width:40px;height:40px;border:0;background:linear-gradient(135deg,var(--orange),#c23e07);color:#fff;box-shadow:0 6px 16px #f1530755;z-index:2}
 .calc-btn.in-card svg{width:20px;height:20px}
 @media(max-width:900px){.calc-btn.in-card{display:inline-flex}}
+/* BIGGER + ALWAYS-HIGHLIGHTED calculator button (visible without hover; stronger on hover/tap) */
+.badges{align-items:center}
+.calc-btn{position:relative;width:56px;height:56px;border:2px solid #ffffffd9;background:linear-gradient(135deg,var(--orange),#ff7a33);color:#fff;box-shadow:0 0 0 4px #f1530740,0 8px 22px #f1530780;flex:none}
+.calc-btn svg{width:28px;height:28px;stroke-width:2.1}
+.calc-btn:before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--orange2,#ff7a33);opacity:0;pointer-events:none;animation:calcRing 2s ease-out infinite}
+@keyframes calcRing{0%{transform:scale(.9);opacity:.85}100%{transform:scale(1.45);opacity:0}}
+.calc-btn:hover,.calc-btn:active{background:linear-gradient(135deg,#ff6a1f,#f15307);border-color:#fff;transform:translateY(-3px) scale(1.12);box-shadow:0 0 0 6px #f1530755,0 14px 30px #f15307a6}
+.badges .calc-btn{margin-left:6px}
+.calc-btn.in-card{top:12px;right:12px;width:54px;height:54px;border:2px solid #fff;background:linear-gradient(135deg,var(--orange),#ff7a33)}
+.calc-btn.in-card svg{width:28px;height:28px}
+.calc-btn.in-card:hover,.calc-btn.in-card:active{transform:scale(1.1)}
+@media(prefers-reduced-motion:reduce){.calc-btn:before{animation:none}}
 
 .cmodal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
  background:#04082e99;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
