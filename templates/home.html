@@ -79,6 +79,18 @@ header{flex:none}footer{flex:none}
 .wl-k.sel .wl-ic{transform:scale(1.12)}
 .wl-k.sel i{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 20px var(--acc,var(--blue));animation:wlseldot .3s ease both}
 @keyframes wlseldot{0%{transform:scale(.65)}55%{transform:scale(1.2)}100%{transform:scale(1)}}
+/* Pipe Weight Calculator card: bigger, always-visible highlight (no hover needed), stronger on hover/tap. Nothing else changed. */
+.wl .wl-k.cl{background:linear-gradient(135deg,#faf7ff,#fff 60%);border-width:2px;padding:16px 16px;box-shadow:0 6px 18px #6a3fc230}
+.wl .wl-k.cl .wl-ic{position:relative;width:62px;height:62px;border-radius:18px;box-shadow:0 8px 18px #6a3fc260,inset 0 1px 0 #ffffff50;overflow:visible}
+.wl .wl-k.cl .wl-ic svg{width:34px;height:34px;stroke-width:2.1;filter:drop-shadow(0 1px 2px #0003)}
+.wl .wl-k.cl .wl-ic:after{content:"";position:absolute;inset:-5px;border-radius:22px;border:2px solid #8b5cf6;opacity:0;pointer-events:none;animation:wlIcRing 2.2s ease-out infinite}
+@keyframes wlIcRing{0%{transform:scale(.92);opacity:.75}100%{transform:scale(1.28);opacity:0}}
+.wl .wl-k.cl .wl-tx b{font-size:16.5px}
+.wl .wl-k.cl:hover,.wl .wl-k.cl:focus-visible{border-color:#6a3fc2;box-shadow:0 0 0 4px #8b5cf62e,0 18px 34px #6a3fc24d;background:linear-gradient(135deg,#f1eaff,#fff 65%)}
+.wl .wl-k.cl:hover .wl-ic,.wl .wl-k.cl:focus-visible .wl-ic{transform:scale(1.12) rotate(-4deg);box-shadow:0 12px 24px #6a3fc280,0 0 0 4px #8b5cf63a}
+.wl .wl-k.cl:focus-visible{outline:3px solid #f15307;outline-offset:2px}
+.wl-cards{padding-left:18px;padding-right:18px}
+@media(max-width:480px){.wl .wl-k.cl .wl-ic{width:58px;height:58px}.wl .wl-k.cl .wl-ic svg{width:31px;height:31px}}
 @keyframes wlin{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.wl *{animation:none!important}.wl-k.sel{transition:none}.wl-k.sel i{animation:none}}
 .sit{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border:0;border-bottom:1px solid #f0f1f5;background:#fff;font-size:15.5px;color:#111b21;text-align:left;cursor:pointer}.sit:last-child{border-bottom:0}.sit:active,.sit:hover{background:#f0f1f5}.sit i{width:20px;height:20px;border:2px solid #8696a0;border-radius:50%;flex:none}.sit:hover i{border-color:var(--wa)}
 @keyframes spop{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}@keyframes sbk{from{opacity:0}to{opacity:1}}
