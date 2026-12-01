@@ -151,6 +151,10 @@ input.bad{border-color:var(--bad);box-shadow:0 0 0 4px #d6454522}
 @keyframes calcRing{0%{transform:scale(.9);opacity:.85}100%{transform:scale(1.45);opacity:0}}
 .calc-btn:hover,.calc-btn:active{background:linear-gradient(135deg,#ff6a1f,#f15307);border-color:#fff;transform:translateY(-3px) scale(1.12);box-shadow:0 0 0 6px #f1530755,0 14px 30px #f15307a6}
 .badges .calc-btn{margin-left:6px}
+/* wrapper so the calculator's name can sit under its icon, inside the badges row */
+.calc-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin-left:6px}
+.calc-wrap .calc-btn{margin-left:0}
+.calc-lbl{font-size:10.5px;line-height:1.25;font-weight:700;color:#e6e9ff;text-align:center;white-space:nowrap}
 .calc-btn.in-card{top:12px;right:12px;width:54px;height:54px;border:2px solid #fff;background:linear-gradient(135deg,var(--orange),#ff7a33)}
 .calc-btn.in-card svg{width:28px;height:28px}
 .calc-btn.in-card:hover,.calc-btn.in-card:active{transform:scale(1.1)}
@@ -201,7 +205,7 @@ input.bad{border-color:var(--bad);box-shadow:0 0 0 4px #d6454522}
   <div><b data-n="55800">0</b><span>Tons Annual Sales</span></div>
   <div><b data-n="3">0</b><span>Acres Warehouse</span></div>
  </div>
- <div class="badges"><span>✔ ISO 9001:2015</span><span>✔ Authorised Dealer</span><span>✔ Ready Stock</span><button type="button" class="calc-btn" data-calc-open aria-label="Open pipe weight calculator" title="Pipe Weight Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01"/></svg></button></div>
+ <div class="badges"><span>✔ ISO 9001:2015</span><span>✔ Authorised Dealer</span><span>✔ Ready Stock</span><div class="calc-wrap"><button type="button" class="calc-btn" data-calc-open aria-label="Open pipe weight calculator" title="Pipe Weight Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01"/></svg></button><span class="calc-lbl">Pipe Weight<br>Calculator</span></div></div>
 </section>
 
 <main class="card" id="card">
