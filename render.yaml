@@ -23,6 +23,8 @@ services:
         value: srj_bot
       - key: PUBLIC_URL
         sync: false                 # e.g. https://srj-whatsapp-bot.onrender.com
+      - key: QR_URL
+        value: https://www.shreejisteeltubeschatbot.com/   # the QR code image always opens this link
       - key: ADMIN_PHONE
         sync: false
       - key: ADMIN_PASSWORD

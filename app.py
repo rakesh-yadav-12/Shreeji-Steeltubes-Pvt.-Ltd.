@@ -46,6 +46,20 @@ def site_url():
 def qr_target():
     return os.getenv("QR_URL") or site_url() + "/"
 
+# ---------- already-printed QR code: it still encodes the old Render address, so send every visitor
+# arriving on that old host straight to the new domain (path + query string preserved). This keeps the
+# physical QR sticker exactly as it is - only what happens after the scan changes.
+OLD_QR_HOST = os.getenv("OLD_QR_HOST", "shreeji-steeltubes-pvt-ltd-jws6.onrender.com").lower()
+NEW_SITE_ORIGIN = (os.getenv("QR_URL") or "https://www.shreejisteeltubeschatbot.com/").rstrip("/")
+
+@app.before_request
+def _redirect_old_qr_host():
+    if request.path in ("/healthz", "/webhook"):          # Render's health check + the WhatsApp webhook must stay put
+        return
+    if request.host.split(":")[0].lower() == OLD_QR_HOST:
+        qs = ("?" + request.query_string.decode()) if request.query_string else ""
+        return redirect(NEW_SITE_ORIGIN + request.path + qs, code=301)
+
 # ---------- public: chatbot home (opened by QR scan) ----------
 _COMPRESSIBLE = ("text/html", "text/css", "application/javascript", "text/javascript",
                   "application/json", "image/svg+xml")
