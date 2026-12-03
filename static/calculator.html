@@ -46,10 +46,13 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
 .wrap{flex:0 1 auto;min-height:0;overflow:auto;border:1px solid var(--ln);border-radius:12px;background:#fff;scrollbar-width:thin;scrollbar-color:#b9bde0 transparent}
 .wrap::-webkit-scrollbar{width:9px;height:9px}
 .wrap::-webkit-scrollbar-thumb{background:#b9bde0;border-radius:9px;border:2px solid #fff}
-.wc-tbl{min-width:1180px}
-.wc-tbl[data-view=round]{min-width:980px}
-.wc-line{display:grid;grid-template-columns:1.45fr 1.05fr 1fr 1.1fr 1.05fr 1fr .85fr 1.1fr 1fr 1.15fr 100px;align-items:start}
-.wc-tbl[data-view=round] .wc-line{grid-template-columns:1.45fr 1.05fr 1.05fr 1fr .85fr 1.1fr 1fr 1.15fr 100px}
+.wc-tbl{min-width:1360px}
+.wc-tbl[data-view=round]{min-width:1120px}
+.wc-tbl[data-view=hollow]{min-width:1180px}
+.wc-line{display:grid;grid-template-columns:1.45fr .85fr .8fr 1.05fr 1fr 1.1fr 1.05fr 1fr .85fr 1.1fr 1fr 1.15fr 100px;align-items:start}
+.wc-tbl[data-view=hollow] .wc-line{grid-template-columns:1.45fr 1.05fr 1fr 1.1fr 1.05fr 1fr .85fr 1.1fr 1fr 1.15fr 100px}
+.wc-tbl[data-view=hollow] .c-in,.wc-tbl[data-view=hollow] .c-nb,.rt-tbl[data-view=hollow] .c-in,.rt-tbl[data-view=hollow] .c-nb{display:none}
+.wc-tbl[data-view=round] .wc-line{grid-template-columns:1.45fr .85fr .8fr 1.05fr 1.05fr 1fr .85fr 1.1fr 1fr 1.15fr 100px}
 .wc-tbl[data-view=round] .c-b,.wc-tbl[data-view=round] .c-eq{display:none}
 .wc-head{position:sticky;top:0;z-index:2;background:var(--brand);color:#fff;font-size:13px;font-weight:700;line-height:1.25}
 .wc-head>div{padding:15px 10px}
@@ -126,6 +129,7 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
   .rs,.c-kgm,.c-wpp,.c-tot{border-left:0}
   .lb{display:block;margin-bottom:4px;font-size:11.5px;font-weight:600;color:var(--brand)}
   .c-type,.c-act{grid-column:1/-1}
+  .wc-data:not(.is-round) .c-in,.wc-data:not(.is-round) .c-nb{display:none}
   .c-act{justify-content:flex-end;padding:0}
   .wc-msg{padding:0}
   .bot{margin-top:14px}
@@ -171,10 +175,12 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
 #rt-rows .wc-data:first-child{border-top:0}
 .fnote{font-size:12px;font-weight:600;line-height:1.6;color:var(--muted);text-align:right}
 @media(min-width:861px){
-  .rt-tbl{min-width:1100px}
-  .rt-tbl[data-view=round]{min-width:900px}
-  .rt-tbl .wc-line{grid-template-columns:1.45fr 1.05fr 1fr 1.1fr 1.05fr 1fr 1.05fr 1.15fr 1.15fr 100px}
-  .rt-tbl[data-view=round] .wc-line{grid-template-columns:1.45fr 1.05fr 1.05fr 1fr 1.05fr 1.15fr 1.15fr 100px}
+  .rt-tbl{min-width:1280px}
+  .rt-tbl[data-view=round]{min-width:1040px}
+  .rt-tbl[data-view=hollow]{min-width:1100px}
+  .rt-tbl .wc-line{grid-template-columns:1.45fr .85fr .8fr 1.05fr 1fr 1.1fr 1.05fr 1fr 1.05fr 1.15fr 1.15fr 100px}
+  .rt-tbl[data-view=hollow] .wc-line{grid-template-columns:1.45fr 1.05fr 1fr 1.1fr 1.05fr 1fr 1.05fr 1.15fr 1.15fr 100px}
+  .rt-tbl[data-view=round] .wc-line{grid-template-columns:1.45fr .85fr .8fr 1.05fr 1.05fr 1fr 1.05fr 1.15fr 1.15fr 100px}
 }
 @media(max-width:480px){.fnote{text-align:left}}</style>
 </head>
@@ -231,6 +237,8 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
     <div class="wc-tbl" id="wc-tbl" data-view="round">
       <div class="wc-line wc-head">
         <div>Pipe Type *</div>
+        <div class="c-in">Size (inch)</div>
+        <div class="c-nb">NB (mm)</div>
         <div id="h-a">OD (mm) *</div>
         <div class="c-b" id="h-b">Side B (mm) *</div>
         <div class="c-eq rs">OD (mm)<br><small>(A + B) × 0.6363</small></div>
@@ -261,6 +269,8 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
     <div class="wc-tbl rt-tbl" id="rt-tbl" data-view="round">
       <div class="wc-line wc-head">
         <div>Pipe Type *</div>
+        <div class="c-in">Size (inch)</div>
+        <div class="c-nb">NB (mm)</div>
         <div id="rh-a">OD (mm) *</div>
         <div class="c-b" id="rh-b">Side B (mm) *</div>
         <div class="c-eq rs">OD (mm)<br><small>(A + B) × 0.6363</small></div>
@@ -290,6 +300,8 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
         <button type="button" class="is-on" data-v="round" aria-pressed="true">Round</button>
         <button type="button" data-v="hollow" aria-pressed="false" title="Hollow Section (SHS / RHS)">Hollow</button>
       </div></div>
+    <div class="wc-cell c-in"><span class="lb">Size (inch)</span><input class="f-in" inputmode="text" autocomplete="off" placeholder="e.g. 1/2"></div>
+    <div class="wc-cell c-nb"><span class="lb">NB (mm)</span><input class="f-nb" inputmode="decimal" autocomplete="off" placeholder="e.g. 15"></div>
     <div class="wc-cell"><span class="lb t-a">OD (mm)</span><input class="f-a" inputmode="decimal" autocomplete="off" placeholder="e.g. 60"></div>
     <div class="wc-cell c-b"><span class="lb">Side B (mm)</span><input class="f-b" inputmode="decimal" autocomplete="off" placeholder="e.g. 20"></div>
     <div class="wc-cell c-res c-eq rs"><span class="lb">OD (mm)</span><div class="wc-res r-eq empty">—</div></div>
@@ -314,6 +326,8 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
         <button type="button" class="is-on" data-v="round" aria-pressed="true">Round</button>
         <button type="button" data-v="hollow" aria-pressed="false" title="Hollow Section (SHS / RHS)">Hollow</button>
       </div></div>
+    <div class="wc-cell c-in"><span class="lb">Size (inch)</span><input class="f-in" inputmode="text" autocomplete="off" placeholder="e.g. 1/2"></div>
+    <div class="wc-cell c-nb"><span class="lb">NB (mm)</span><input class="f-nb" inputmode="decimal" autocomplete="off" placeholder="e.g. 15"></div>
     <div class="wc-cell"><span class="lb t-a">OD (mm)</span><input class="f-a" inputmode="decimal" autocomplete="off" placeholder="e.g. 60"></div>
     <div class="wc-cell c-b"><span class="lb">Side B (mm)</span><input class="f-b" inputmode="decimal" autocomplete="off" placeholder="e.g. 20"></div>
     <div class="wc-cell c-res c-eq rs"><span class="lb">OD (mm)</span><div class="wc-res r-eq empty">—</div></div>
@@ -373,12 +387,51 @@ function calcRate(d) {
   return r;
 }
 
+/* ===== Pipe sizes: Inch <-> NB (mm) -> OD (mm). 1/2" to 6" = Shreeji's own OD list; other sizes = standard values. Edit here to change. =====
+   [inch label, inch value, NB mm, OD mm] */
+const NPS = [
+  ['1/8', 0.125, 6, 10.3], ['1/4', 0.25, 8, 13.7], ['3/8', 0.375, 10, 17.1], ['1/2', 0.5, 15, 21.7], ['3/4', 0.75, 20, 26.7],
+  ['1', 1, 25, 33.7], ['1 1/4', 1.25, 32, 42.4], ['1 1/2', 1.5, 40, 48.3], ['2', 2, 50, 60.3], ['2 1/2', 2.5, 65, 76.3],
+  ['3', 3, 80, 88.9], ['3 1/2', 3.5, 90, 101.6], ['4', 4, 100, 114.3], ['5', 5, 125, 139.7], ['6', 6, 150, 165.1],
+  ['8', 8, 200, 219.1], ['10', 10, 250, 273.0], ['12', 12, 300, 323.9], ['14', 14, 350, 355.6], ['16', 16, 400, 406.4],
+  ['18', 18, 450, 457.0], ['20', 20, 500, 508.0], ['22', 22, 550, 559.0], ['24', 24, 600, 610.0], ['26', 26, 650, 660.0],
+  ['28', 28, 700, 711.0], ['30', 30, 750, 762.0], ['32', 32, 800, 813.0], ['34', 34, 850, 864.0], ['36', 36, 900, 914.0],
+  ['40', 40, 1000, 1016.0], ['42', 42, 1050, 1067.0], ['48', 48, 1200, 1219.0]
+];
+/* accepts 1/2 , 3/4 , 1 1/2 , 1-1/2 , 1.5 , 0.5 , 2" */
+function parseInch(s) {
+  s = String(s).replace(/["'\u201d]/g, '').trim().replace(/-/g, ' ').replace(/\s+/g, ' ');
+  let m = s.match(/^(\d+) (\d+)\/(\d+)$/);
+  if (m) return +m[3] > 0 ? +m[1] + (+m[2]) / (+m[3]) : 0;
+  m = s.match(/^(\d+)\/(\d+)$/);
+  if (m) return +m[2] > 0 ? (+m[1]) / (+m[2]) : 0;
+  return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : 0;
+}
+
 const g = id => document.getElementById(id);
 const fmt = (n, d) => Number(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
 const rowsBox = g('wc-rows');
 const tpl = g('wc-row-tpl');
 const clean = v => v.replace(/,/g, '.').replace(/[^0-9.]/g, '').replace(/^(\d*\.\d*)\./, '$1');
 const digits = v => v.replace(/\D/g, '');
+
+/* Type Inch OR NB -> the other one and OD (mm) fill automatically. Typing OD by hand clears Inch / NB. */
+function wireSize(row, q, calc) {
+  const fin = q('.f-in'), fnb = q('.f-nb'), fa = q('.f-a');
+  const run = (src) => {
+    const raw = (src === 'in' ? fin : fnb).value.trim();
+    let hit = null;
+    if (src === 'in') { const v = parseInch(raw); if (v) hit = NPS.find(x => Math.abs(x[1] - v) < 1e-6); }
+    else { const v = num(raw); if (v) hit = NPS.find(x => x[2] === v); }
+    if (hit) { fin.value = hit[0]; fnb.value = hit[2]; fa.value = String(hit[3]); }
+    else { (src === 'in' ? fnb : fin).value = ''; fa.value = ''; }
+    calc();
+    if (!hit && raw) q('.wc-msg').textContent = 'No standard pipe size found for this ' + (src === 'in' ? 'inch' : 'NB') + ' value';
+  };
+  fin.addEventListener('input', () => run('in'));
+  fnb.addEventListener('input', () => run('nb'));
+  fa.addEventListener('input', () => { fin.value = ''; fnb.value = ''; });
+}
 
 function setRes(el, text, empty) {
   el.textContent = text;
@@ -429,6 +482,8 @@ function addRow(focus, after) {
     const b = q('.f-b');
     b.disabled = !hollow;
     if (!hollow) b.value = '';
+    q('.f-in').disabled = q('.f-nb').disabled = hollow;
+    if (hollow) { q('.f-in').value = ''; q('.f-nb').value = ''; }
     updateView();
   };
 
@@ -460,12 +515,13 @@ function addRow(focus, after) {
 
   row.querySelectorAll('input:not([type=hidden])').forEach(i => {
     i.addEventListener('input', () => {
-      const v = i.classList.contains('f-n') ? digits(i.value) : clean(i.value);
+      const v = i.classList.contains('f-n') ? digits(i.value) : i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"']/g, '') : clean(i.value);
       if (v !== i.value) i.value = v;
       live();
     });
     i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); calc(); } });
   });
+  wireSize(row, q, calc);
   row.addEventListener('focusin', () => setHero(q('.f-mode').value));
   row.querySelectorAll('.wc-tog button').forEach(btn => btn.addEventListener('click', () => {
     q('.f-mode').value = btn.dataset.v;
@@ -534,6 +590,8 @@ function addRateRow(focus, after) {
     const b = q('.f-b');
     b.disabled = !hollow;
     if (!hollow) b.value = '';
+    q('.f-in').disabled = q('.f-nb').disabled = hollow;
+    if (hollow) { q('.f-in').value = ''; q('.f-nb').value = ''; }
     updateRateView();
   };
 
@@ -571,12 +629,13 @@ function addRateRow(focus, after) {
 
   row.querySelectorAll('input:not([type=hidden])').forEach(i => {
     i.addEventListener('input', () => {
-      const v = clean(i.value);
+      const v = i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"']/g, '') : clean(i.value);
       if (v !== i.value) i.value = v;
       live();
     });
     i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); calc(); } });
   });
+  wireSize(row, q, calc);
   row.addEventListener('focusin', () => setHero(q('.f-mode').value));
   row.querySelectorAll('.wc-tog button').forEach(btn => btn.addEventListener('click', () => {
     setMode(btn.dataset.v); setHero(btn.dataset.v); calc();
@@ -585,6 +644,7 @@ function addRateRow(focus, after) {
   row._fill = (d) => {
     setMode(d.mode);
     q('.f-a').value = d.a; q('.f-b').value = d.mode === 'hollow' ? d.b : ''; q('.f-t').value = d.t;
+    q('.f-in').value = d.mode === 'hollow' ? '' : (d.inch || ''); q('.f-nb').value = d.mode === 'hollow' ? '' : (d.nb || '');
     calc();
   };
   q('.b-add').addEventListener('click', () => addRateRow(true, row));
@@ -624,6 +684,8 @@ function syncRateFromWeight() {
       mode: w.querySelector('.f-mode').value,
       a: w.querySelector('.f-a').value,
       b: w.querySelector('.f-b').value,
+      inch: w.querySelector('.f-in').value,
+      nb: w.querySelector('.f-nb').value,
       t: w.querySelector('.f-t').value
     };
     if (!(d.a || d.b || d.t)) return;                       // nothing typed in this weight row
