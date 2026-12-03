@@ -323,6 +323,16 @@ def customer_enquiry_pdf(no):
 
 GST_USED_MSG = "This GST number is already registered with us. A GST number can be used by a New Customer only once - please choose Existing Customer and use your UC code."
 
+# ---------- Pipe calculator: Inch / NB suggestions + OD (mm) while the user types (data lives in pipe_sizes.py) ----------
+@app.get("/calc/sizes")
+def calc_sizes():
+    import pipe_sizes
+    if too_many("sz:" + client_ip(), 1500, 600):
+        return jsonify(ok=False, items=[], exact=None), 429
+    by = "nb" if request.args.get("by") == "nb" else "in"
+    out = jsonify(ok=True, **pipe_sizes.search(by, request.args.get("q", "")))
+    out.headers["Cache-Control"] = "no-store"; return out
+
 # ---------- GST check while the customer types: existing -> UC code from DB, new -> verified on GST portal + UC code generated ----------
 @app.get("/gst/lookup")
 def gst_lookup():

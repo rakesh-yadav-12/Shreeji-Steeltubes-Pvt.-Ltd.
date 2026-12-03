@@ -161,9 +161,8 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
 @media(max-width:860px){.c-res::before{display:none}.c-res .lb{color:var(--rt)}}
 .wc-head small{display:block;margin-top:2px;font-size:10.5px;font-weight:500;opacity:.8}
 
-/* ---- Inch / NB dropdown (pick from list OR type) ---- */
-.wc-data input.f-in:not([type=hidden]),.wc-data input.f-nb:not([type=hidden]){padding-right:30px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232a3098' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center}
-.wc-data input.f-in:disabled,.wc-data input.f-nb:disabled{cursor:not-allowed;background-image:none;padding-right:14px}
+/* ---- Inch / NB boxes: suggestions appear only while typing ---- */
+.wc-data input.f-in:disabled,.wc-data input.f-nb:disabled{cursor:not-allowed}
 .cb-pop{position:fixed;z-index:100;max-height:250px;overflow:auto;padding:5px;background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 32px #161b6645;font:500 13.5px 'Poppins',sans-serif;scrollbar-width:thin}
 .cb-pop[hidden]{display:none}
 .cb-pop div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 11px;border-radius:8px;color:var(--ink);cursor:pointer}
@@ -310,8 +309,8 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
         <button type="button" class="is-on" data-v="round" aria-pressed="true">Round</button>
         <button type="button" data-v="hollow" aria-pressed="false" title="Hollow Section (SHS / RHS)">Hollow</button>
       </div></div>
-    <div class="wc-cell c-in"><span class="lb">Size (inch)</span><input class="f-in" inputmode="text" autocomplete="off" placeholder="Select"></div>
-    <div class="wc-cell c-nb"><span class="lb">NB (mm)</span><input class="f-nb" inputmode="decimal" autocomplete="off" placeholder="Select"></div>
+    <div class="wc-cell c-in"><span class="lb">Size (inch)</span><input class="f-in" inputmode="text" autocomplete="off" placeholder="Type"></div>
+    <div class="wc-cell c-nb"><span class="lb">NB (mm)</span><input class="f-nb" inputmode="decimal" autocomplete="off" placeholder="Type"></div>
     <div class="wc-cell"><span class="lb t-a">OD (mm)</span><input class="f-a" inputmode="decimal" autocomplete="off" placeholder="e.g. 60"></div>
     <div class="wc-cell c-b"><span class="lb">Side B (mm)</span><input class="f-b" inputmode="decimal" autocomplete="off" placeholder="e.g. 20"></div>
     <div class="wc-cell c-res c-eq rs"><span class="lb">OD (mm)</span><div class="wc-res r-eq empty">—</div></div>
@@ -336,8 +335,8 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
         <button type="button" class="is-on" data-v="round" aria-pressed="true">Round</button>
         <button type="button" data-v="hollow" aria-pressed="false" title="Hollow Section (SHS / RHS)">Hollow</button>
       </div></div>
-    <div class="wc-cell c-in"><span class="lb">Size (inch)</span><input class="f-in" inputmode="text" autocomplete="off" placeholder="Select"></div>
-    <div class="wc-cell c-nb"><span class="lb">NB (mm)</span><input class="f-nb" inputmode="decimal" autocomplete="off" placeholder="Select"></div>
+    <div class="wc-cell c-in"><span class="lb">Size (inch)</span><input class="f-in" inputmode="text" autocomplete="off" placeholder="Type"></div>
+    <div class="wc-cell c-nb"><span class="lb">NB (mm)</span><input class="f-nb" inputmode="decimal" autocomplete="off" placeholder="Type"></div>
     <div class="wc-cell"><span class="lb t-a">OD (mm)</span><input class="f-a" inputmode="decimal" autocomplete="off" placeholder="e.g. 60"></div>
     <div class="wc-cell c-b"><span class="lb">Side B (mm)</span><input class="f-b" inputmode="decimal" autocomplete="off" placeholder="e.g. 20"></div>
     <div class="wc-cell c-res c-eq rs"><span class="lb">OD (mm)</span><div class="wc-res r-eq empty">—</div></div>
@@ -397,27 +396,6 @@ function calcRate(d) {
   return r;
 }
 
-/* ===== Pipe sizes: Inch <-> NB (mm) -> OD (mm). 1/2" to 6" = Shreeji's own OD list; other sizes = standard values. Edit here to change. =====
-   [inch label, inch value, NB mm, OD mm] */
-const NPS = [
-  ['1/8', 0.125, 6, 10.3], ['1/4', 0.25, 8, 13.7], ['3/8', 0.375, 10, 17.1], ['1/2', 0.5, 15, 21.7], ['3/4', 0.75, 20, 26.7],
-  ['1', 1, 25, 33.7], ['1 1/4', 1.25, 32, 42.4], ['1 1/2', 1.5, 40, 48.3], ['2', 2, 50, 60.3], ['2 1/2', 2.5, 65, 76.3],
-  ['3', 3, 80, 88.9], ['3 1/2', 3.5, 90, 101.6], ['4', 4, 100, 114.3], ['5', 5, 125, 139.7], ['6', 6, 150, 165.1],
-  ['8', 8, 200, 219.1], ['10', 10, 250, 273.0], ['12', 12, 300, 323.9], ['14', 14, 350, 355.6], ['16', 16, 400, 406.4],
-  ['18', 18, 450, 457.0], ['20', 20, 500, 508.0], ['22', 22, 550, 559.0], ['24', 24, 600, 610.0], ['26', 26, 650, 660.0],
-  ['28', 28, 700, 711.0], ['30', 30, 750, 762.0], ['32', 32, 800, 813.0], ['34', 34, 850, 864.0], ['36', 36, 900, 914.0],
-  ['40', 40, 1000, 1016.0], ['42', 42, 1050, 1067.0], ['48', 48, 1200, 1219.0]
-];
-/* accepts 1/2 , 3/4 , 1 1/2 , 1-1/2 , 1.5 , 0.5 , 2" */
-function parseInch(s) {
-  s = String(s).replace(/["'\u201d]/g, '').trim().replace(/-/g, ' ').replace(/\s+/g, ' ');
-  let m = s.match(/^(\d+) (\d+)\/(\d+)$/);
-  if (m) return +m[3] > 0 ? +m[1] + (+m[2]) / (+m[3]) : 0;
-  m = s.match(/^(\d+)\/(\d+)$/);
-  if (m) return +m[2] > 0 ? (+m[1]) / (+m[2]) : 0;
-  return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : 0;
-}
-
 const g = id => document.getElementById(id);
 const fmt = (n, d) => Number(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
 const rowsBox = g('wc-rows');
@@ -425,57 +403,64 @@ const tpl = g('wc-row-tpl');
 const clean = v => v.replace(/,/g, '.').replace(/[^0-9.]/g, '').replace(/^(\d*\.\d*)\./, '$1');
 const digits = v => v.replace(/\D/g, '');
 
-/* One shared dropdown list for the Inch / NB boxes: pick from the list or just type. */
+/* Inch / NB boxes: type a value -> matching sizes are suggested (from the server, pipe_sizes.py).
+   Pick a suggestion (or type a full value) -> the other box and OD (mm) fill automatically. */
 const pop = document.createElement('div');
 pop.className = 'cb-pop'; pop.hidden = true; document.body.appendChild(pop);
 const closePop = () => { pop.hidden = true; };
-function openPop(input, src, onPick, filter) {
-  const key = x => src === 'in' ? x[0] : String(x[2]);
-  const list = NPS.filter(x => !filter || key(x).startsWith(filter));
-  if (!list.length) { closePop(); return; }
+function openPop(input, src, items, onPick) {
+  if (!items.length) { closePop(); return; }
   pop.innerHTML = '';
-  list.forEach(x => {
+  items.forEach(x => {
     const o = document.createElement('div');
-    if (key(x) === input.value.trim()) o.className = 'on';
-    o.innerHTML = src === 'in' ? '<span>' + x[0] + '"</span><small>' + x[2] + ' NB</small>' : '<span>' + x[2] + ' NB</span><small>' + x[0] + '"</small>';
+    o.innerHTML = src === 'in'
+      ? '<span>' + x.inch + '" inch</span><small>' + x.nb + ' NB &middot; OD ' + x.od + '</small>'
+      : '<span>' + x.nb + ' NB</span><small>' + x.inch + '" &middot; OD ' + x.od + '</small>';
     o.addEventListener('mousedown', e => { e.preventDefault(); onPick(x); closePop(); });
     pop.appendChild(o);
   });
   const r = input.getBoundingClientRect();
-  pop.style.minWidth = Math.max(r.width, 150) + 'px';
-  pop.style.left = Math.min(r.left, innerWidth - 170) + 'px';
+  pop.style.minWidth = Math.max(r.width, 190) + 'px';
+  pop.style.left = Math.max(4, Math.min(r.left, innerWidth - 210)) + 'px';
   if (innerHeight - r.bottom < 260 && r.top > 260) { pop.style.top = 'auto'; pop.style.bottom = (innerHeight - r.top + 4) + 'px'; }
   else { pop.style.bottom = 'auto'; pop.style.top = (r.bottom + 4) + 'px'; }
   pop.hidden = false;
-  const cur = pop.querySelector('.on'); if (cur) cur.scrollIntoView({ block: 'nearest' });
 }
 addEventListener('resize', closePop);
 document.addEventListener('scroll', e => { if (e.target !== pop) closePop(); }, true);
 
-/* Pick / type Inch OR NB -> the other one and OD (mm) fill automatically. Typing OD by hand clears Inch / NB. */
+const sizeCache = {};
+async function fetchSizes(by, q) {
+  const k = by + '|' + q;
+  if (sizeCache[k]) return sizeCache[k];
+  const r = await fetch('/calc/sizes?by=' + by + '&q=' + encodeURIComponent(q), { cache: 'no-store' });
+  if (!r.ok) throw new Error('sizes ' + r.status);
+  return (sizeCache[k] = await r.json());
+}
+
 function wireSize(row, q, calc) {
   const fin = q('.f-in'), fnb = q('.f-nb'), fa = q('.f-a');
-  const run = (src) => {
-    const raw = (src === 'in' ? fin : fnb).value.trim();
-    let hit = null;
-    if (src === 'in') { const v = parseInch(raw); if (v) hit = NPS.find(x => Math.abs(x[1] - v) < 1e-6); }
-    else { const v = num(raw); if (v) hit = NPS.find(x => x[2] === v); }
-    if (hit) { fin.value = hit[0]; fnb.value = hit[2]; fa.value = String(hit[3]); }
-    else { (src === 'in' ? fnb : fin).value = ''; fa.value = ''; }
-    calc();
-    if (!hit && raw) q('.wc-msg').textContent = 'No standard pipe size found for this ' + (src === 'in' ? 'inch' : 'NB') + ' value';
-  };
+  const fill = x => { fin.value = x.inch; fnb.value = x.nb; fa.value = String(x.od); calc(); q('.wc-msg').textContent = ''; };
   const wire = (el, src) => {
-    const pick = x => { el.value = src === 'in' ? x[0] : x[2]; run(src); };
-    const show = f => openPop(el, src, pick, f);
-    el.addEventListener('focus', () => show(''));
-    el.addEventListener('click', () => { if (pop.hidden) show(''); });
-    el.addEventListener('input', () => { run(src); show(el.value.trim()); });
-    el.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); else if (e.key === 'ArrowDown') show(''); });
-    el.addEventListener('blur', closePop);
+    let seq = 0, timer = 0;
+    el.addEventListener('input', () => {
+      const raw = el.value.trim(), mine = ++seq;
+      clearTimeout(timer);
+      if (!raw) { closePop(); (src === 'in' ? fnb : fin).value = ''; fa.value = ''; calc(); return; }
+      timer = setTimeout(async () => {
+        let d;
+        try { d = await fetchSizes(src, raw); } catch (e) { if (mine === seq) { closePop(); q('.wc-msg').textContent = 'Size list could not be loaded - type OD directly'; } return; }
+        if (mine !== seq) return;                                   // a newer keystroke is already being handled
+        if (d.exact) { fill(d.exact); }
+        else { (src === 'in' ? fnb : fin).value = ''; fa.value = ''; calc(); if (!d.items.length) q('.wc-msg').textContent = 'No standard pipe size found for this ' + (src === 'in' ? 'inch' : 'NB') + ' value'; }
+        openPop(el, src, d.items, fill);
+      }, 90);
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+    el.addEventListener('blur', () => { seq++; closePop(); });
   };
   wire(fin, 'in'); wire(fnb, 'nb');
-  fa.addEventListener('input', () => { fin.value = ''; fnb.value = ''; });
+  fa.addEventListener('input', () => { fin.value = ''; fnb.value = ''; });   // OD typed directly -> Inch / NB not needed
 }
 
 function setRes(el, text, empty) {
