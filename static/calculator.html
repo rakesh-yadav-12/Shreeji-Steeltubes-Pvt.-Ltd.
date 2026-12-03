@@ -402,6 +402,10 @@ const rowsBox = g('wc-rows');
 const tpl = g('wc-row-tpl');
 const clean = v => v.replace(/,/g, '.').replace(/[^0-9.]/g, '').replace(/^(\d*\.\d*)\./, '$1');
 const digits = v => v.replace(/\D/g, '');
+/* Size boxes show the unit next to the value: 3/4 inch , 20 NB (unit is removed again while editing) */
+const stripUnit = v => String(v || '').replace(/\s*(inch|nb)\s*$/i, '').trim();
+const unitIn = v => { v = stripUnit(v); return v ? v + ' inch' : ''; };
+const unitNb = v => { v = stripUnit(v); return v ? v + 'NB' : ''; };
 
 /* Inch / NB boxes: type a value -> matching sizes are suggested (from the server, pipe_sizes.py).
    Pick a suggestion (or type a full value) -> the other box and OD (mm) fill automatically. */
@@ -443,16 +447,22 @@ async function fetchSizes(by, q) {
 function wireSize(row, q, calc) {
   const fin = q('.f-in'), fnb = q('.f-nb'), fa = q('.f-a');
   const isHollow = () => q('.f-mode').value === 'hollow';   // OD box becomes "Side A" here - no pipe-size lookup then
+  const el_keep = el => el._typed !== undefined ? el._typed : stripUnit(el.value);
   const fill = x => {
     fin.disabled = false; fnb.disabled = false;              // make sure both boxes are usable after a fetch/pick
-    fin.value = x.inch; fnb.value = x.nb; fa.value = String(x.od);
+    fin.value = unitIn(x.inch); fnb.value = unitNb(x.nb); fa.value = String(x.od);
+    fin._canon = String(x.inch); fnb._canon = String(x.nb);            // standard spelling, applied when the box loses focus
+    if (document.activeElement === fin) fin.value = el_keep(fin);       // box being typed in keeps what the user typed (no overwrite while typing)
+    if (document.activeElement === fnb) fnb.value = el_keep(fnb);
     calc(); q('.wc-msg').textContent = '';
   };
   const wire = (el, src) => {
     let seq = 0, timer = 0;
     el.addEventListener('input', () => {
       if (src === 'od' && isHollow()) return;                 // Side A field - leave it to the plain numeric cleanup
+      el._typed = el.value.replace(/\s*(inch|nb)\s*$/i, ''); el._canon = '';   // keep spaces: "1 " must stay "1 " while typing 1 1/2
       let raw = el.value.trim(); const mine = ++seq;
+      if (src === 'in') raw = raw.replace(/inch/ig, '').trim();
       if (src === 'nb' || src === 'od') raw = raw.replace(/[^0-9.]/g, '');   // 20NB / 20 NB / 20nb / NB20 -> 20 (OD too)
       clearTimeout(timer);
       if (src === 'nb' && !raw && el.value.trim()) { closePop(); return; }   // only letters typed so far
@@ -471,7 +481,11 @@ function wireSize(row, q, calc) {
       }, 90);
     });
     el.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
-    el.addEventListener('blur', () => { seq++; closePop(); });
+    el.addEventListener('focus', () => { if (src === 'in' || src === 'nb') el.value = stripUnit(el.value); });
+    el.addEventListener('blur', () => {
+      seq++; closePop();
+      if (fa.value && !isHollow()) { if (src === 'in') el.value = unitIn(el._canon || el.value); else if (src === 'nb') el.value = unitNb(el._canon || el.value); }
+    });
   };
   wire(fin, 'in'); wire(fnb, 'nb'); wire(fa, 'od');
 }
@@ -558,7 +572,7 @@ function addRow(focus, after) {
 
   row.querySelectorAll('input:not([type=hidden])').forEach(i => {
     i.addEventListener('input', () => {
-      const v = i.classList.contains('f-n') ? digits(i.value) : i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"']/g, '') : i.classList.contains('f-nb') ? i.value.replace(/[^0-9.nbNB ]/g, '') : clean(i.value);
+      const v = i.classList.contains('f-n') ? digits(i.value) : i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"'inchINCH]/g, '') : i.classList.contains('f-nb') ? i.value.replace(/[^0-9.nbNB ]/g, '') : clean(i.value);
       if (v !== i.value) i.value = v;
       live();
     });
@@ -672,7 +686,7 @@ function addRateRow(focus, after) {
 
   row.querySelectorAll('input:not([type=hidden])').forEach(i => {
     i.addEventListener('input', () => {
-      const v = i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"']/g, '') : i.classList.contains('f-nb') ? i.value.replace(/[^0-9.nbNB ]/g, '') : clean(i.value);
+      const v = i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"'inchINCH]/g, '') : i.classList.contains('f-nb') ? i.value.replace(/[^0-9.nbNB ]/g, '') : clean(i.value);
       if (v !== i.value) i.value = v;
       live();
     });
@@ -687,7 +701,7 @@ function addRateRow(focus, after) {
   row._fill = (d) => {
     setMode(d.mode);
     q('.f-a').value = d.a; q('.f-b').value = d.mode === 'hollow' ? d.b : ''; q('.f-t').value = d.t;
-    q('.f-in').value = d.mode === 'hollow' ? '' : (d.inch || ''); q('.f-nb').value = d.mode === 'hollow' ? '' : (d.nb || '');
+    q('.f-in').value = d.mode === 'hollow' ? '' : unitIn(d.inch); q('.f-nb').value = d.mode === 'hollow' ? '' : unitNb(d.nb);
     calc();
   };
   q('.b-add').addEventListener('click', () => addRateRow(true, row));
