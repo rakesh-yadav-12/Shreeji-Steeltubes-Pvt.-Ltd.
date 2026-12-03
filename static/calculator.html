@@ -413,7 +413,11 @@ function openPop(input, src, items, onPick) {
   pop.innerHTML = '';
   items.forEach(x => {
     const o = document.createElement('div');
-    o.innerHTML = '<span>' + (src === 'in' ? x.inch + '"' : x.nb + ' NB') + '</span>';   // only the value being typed
+    const label = src === 'in' ? x.inch + ' inch' : src === 'nb' ? x.nb + ' NB' : x.od + ' mm';
+    const sub = src === 'in' ? x.nb + ' NB \u00b7 ' + x.od + ' mm'
+              : src === 'nb' ? x.inch + ' inch \u00b7 ' + x.od + ' mm'
+              : x.inch + ' inch \u00b7 ' + x.nb + ' NB';   // small hint with the other two matching values
+    o.innerHTML = '<span>' + label + '</span><small>' + sub + '</small>';
     o.addEventListener('mousedown', e => { e.preventDefault(); onPick(x); closePop(); });
     pop.appendChild(o);
   });
@@ -438,29 +442,38 @@ async function fetchSizes(by, q) {
 
 function wireSize(row, q, calc) {
   const fin = q('.f-in'), fnb = q('.f-nb'), fa = q('.f-a');
-  const fill = x => { fin.value = x.inch; fnb.value = x.nb; fa.value = String(x.od); calc(); q('.wc-msg').textContent = ''; };
+  const isHollow = () => q('.f-mode').value === 'hollow';   // OD box becomes "Side A" here - no pipe-size lookup then
+  const fill = x => {
+    fin.disabled = false; fnb.disabled = false;              // make sure both boxes are usable after a fetch/pick
+    fin.value = x.inch; fnb.value = x.nb; fa.value = String(x.od);
+    calc(); q('.wc-msg').textContent = '';
+  };
   const wire = (el, src) => {
     let seq = 0, timer = 0;
     el.addEventListener('input', () => {
+      if (src === 'od' && isHollow()) return;                 // Side A field - leave it to the plain numeric cleanup
       let raw = el.value.trim(); const mine = ++seq;
-      if (src === 'nb') raw = raw.replace(/[^0-9.]/g, '');          // 20NB / 20 NB / 20nb / NB20 -> 20
+      if (src === 'nb' || src === 'od') raw = raw.replace(/[^0-9.]/g, '');   // 20NB / 20 NB / 20nb / NB20 -> 20 (OD too)
       clearTimeout(timer);
       if (src === 'nb' && !raw && el.value.trim()) { closePop(); return; }   // only letters typed so far
-      if (!raw) { closePop(); (src === 'in' ? fnb : fin).value = ''; fa.value = ''; calc(); return; }
+      const clearOthers = () => { if (src === 'od') { fin.value = ''; fnb.value = ''; } else { (src === 'in' ? fnb : fin).value = ''; fa.value = ''; } };
+      if (!raw) { closePop(); clearOthers(); calc(); return; }
       timer = setTimeout(async () => {
         let d;
         try { d = await fetchSizes(src, raw); } catch (e) { if (mine === seq) { closePop(); q('.wc-msg').textContent = 'Size list could not be loaded - type OD directly'; } return; }
         if (mine !== seq) return;                                   // a newer keystroke is already being handled
         if (d.exact) { fill(d.exact); }
-        else { (src === 'in' ? fnb : fin).value = ''; fa.value = ''; calc(); if (!d.items.length) q('.wc-msg').textContent = 'No standard pipe size found for this ' + (src === 'in' ? 'inch' : 'NB') + ' value'; }
+        else {
+          clearOthers(); calc();
+          if (!d.items.length) q('.wc-msg').textContent = 'No standard pipe size found for this ' + (src === 'in' ? 'inch' : src === 'nb' ? 'NB' : 'OD') + ' value';
+        }
         openPop(el, src, d.items, fill);
       }, 90);
     });
     el.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
     el.addEventListener('blur', () => { seq++; closePop(); });
   };
-  wire(fin, 'in'); wire(fnb, 'nb');
-  fa.addEventListener('input', () => { fin.value = ''; fnb.value = ''; });   // OD typed directly -> Inch / NB not needed
+  wire(fin, 'in'); wire(fnb, 'nb'); wire(fa, 'od');
 }
 
 function setRes(el, text, empty) {

@@ -40,22 +40,29 @@ def parse_inch(s):
 
 
 def search(by, q, limit=8):
-    """by = 'in' (typed inch) or 'nb' (typed NB). Returns {"items": [...suggestions...], "exact": row or None}"""
+    """by = 'in' (typed inch) or 'nb' (typed NB) or 'od' (typed OD mm). Returns {"items": [...suggestions...], "exact": row or None}"""
     q = re.sub(r"\s+", " ", str(q or "").replace('"', "").strip())
-    if by == "nb":
-        q = re.sub(r"[^0-9.]", "", q)      # 20NB / 20 NB / 20nb / NB20 -> 20
+    if by in ("nb", "od"):
+        q = re.sub(r"[^0-9.]", "", q)      # 20NB / 20 NB / 20nb / NB20 -> 20 (same cleanup for OD mm)
     if not q:
         return {"items": [], "exact": None}
     if by == "nb":
         key = lambda r: str(r[2])
         val = float(q) if re.fullmatch(r"\d+(\.\d+)?", q) else 0
         exact = next((r for r in SIZES if val and r[2] == val), None)
+    elif by == "od":
+        key = lambda r: str(r[3])
+        val = float(q) if re.fullmatch(r"\d+(\.\d+)?", q) else 0
+        exact = next((r for r in SIZES if val and abs(r[3] - val) < 1e-6), None)
     else:
         q = q.replace("-", " ")
         key = lambda r: r[0]
         val = parse_inch(q)
         exact = next((r for r in SIZES if val and abs(r[1] - val) < 1e-6), None)
     items = [r for r in SIZES if key(r).startswith(q)]
+    if by == "od" and not items and val:
+        # nothing starts with the typed digits (e.g. "220") -> suggest the nearest standard ODs instead
+        items = sorted(SIZES, key=lambda r: abs(r[3] - val))[:limit]
     if exact and exact not in items:
         items.insert(0, exact)
     return {"items": [_row(r) for r in items[:limit]], "exact": _row(exact) if exact else None}
