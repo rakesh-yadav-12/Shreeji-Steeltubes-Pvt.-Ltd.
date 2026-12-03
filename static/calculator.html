@@ -406,6 +406,13 @@ const digits = v => v.replace(/\D/g, '');
 const stripUnit = v => String(v || '').replace(/\s*(inch|nb)\s*$/i, '').trim();
 const unitIn = v => { v = stripUnit(v); return v ? v + ' inch' : ''; };
 const unitNb = v => { v = stripUnit(v); return v ? v + 'NB' : ''; };
+/* While typing, the unit stays in the box: what the user types goes before 'inch' / 'NB' (caret stays after the typed text) */
+function normUnit(el, src) {
+  let core = src === 'nb' ? el.value.replace(/[^0-9.]/g, '') : el.value.replace(/inch/ig, '').replace(/[^0-9.\/ \-"']/g, '').replace(/^\s+/, '');
+  if (!core.trim()) { el.value = ''; return; }
+  const disp = src === 'nb' ? core + 'NB' : core + (/\s$/.test(core) ? '' : ' ') + 'inch';
+  if (el.value !== disp) { el.value = disp; try { el.setSelectionRange(core.length, core.length); } catch (e) {} }
+}
 
 /* Inch / NB boxes: type a value -> matching sizes are suggested (from the server, pipe_sizes.py).
    Pick a suggestion (or type a full value) -> the other box and OD (mm) fill automatically. */
@@ -447,20 +454,21 @@ async function fetchSizes(by, q) {
 function wireSize(row, q, calc) {
   const fin = q('.f-in'), fnb = q('.f-nb'), fa = q('.f-a');
   const isHollow = () => q('.f-mode').value === 'hollow';   // OD box becomes "Side A" here - no pipe-size lookup then
-  const el_keep = el => el._typed !== undefined ? el._typed : stripUnit(el.value);
-  const fill = x => {
+  const fill = (x, picked) => {
     fin.disabled = false; fnb.disabled = false;              // make sure both boxes are usable after a fetch/pick
-    fin.value = unitIn(x.inch); fnb.value = unitNb(x.nb); fa.value = String(x.od);
+    const act = document.activeElement;
+    if (act !== fin || picked) fin.value = unitIn(x.inch);                          // box being typed in is left alone
+    if (act !== fnb || picked) fnb.value = unitNb(x.nb);
+    fa.value = String(x.od);
     fin._canon = String(x.inch); fnb._canon = String(x.nb);            // standard spelling, applied when the box loses focus
-    if (document.activeElement === fin) fin.value = el_keep(fin);       // box being typed in keeps what the user typed (no overwrite while typing)
-    if (document.activeElement === fnb) fnb.value = el_keep(fnb);
     calc(); q('.wc-msg').textContent = '';
   };
   const wire = (el, src) => {
     let seq = 0, timer = 0;
     el.addEventListener('input', () => {
       if (src === 'od' && isHollow()) return;                 // Side A field - leave it to the plain numeric cleanup
-      el._typed = el.value.replace(/\s*(inch|nb)\s*$/i, ''); el._canon = '';   // keep spaces: "1 " must stay "1 " while typing 1 1/2
+      if (src === 'in' || src === 'nb') normUnit(el, src);   // keep unit visible while typing
+      el._canon = '';
       let raw = el.value.trim(); const mine = ++seq;
       if (src === 'in') raw = raw.replace(/inch/ig, '').trim();
       if (src === 'nb' || src === 'od') raw = raw.replace(/[^0-9.]/g, '');   // 20NB / 20 NB / 20nb / NB20 -> 20 (OD too)
@@ -477,11 +485,10 @@ function wireSize(row, q, calc) {
           clearOthers(); calc();
           if (!d.items.length) q('.wc-msg').textContent = 'No standard pipe size found for this ' + (src === 'in' ? 'inch' : src === 'nb' ? 'NB' : 'OD') + ' value';
         }
-        openPop(el, src, d.items, fill);
+        openPop(el, src, d.items, x => fill(x, true));
       }, 90);
     });
     el.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
-    el.addEventListener('focus', () => { if (src === 'in' || src === 'nb') el.value = stripUnit(el.value); });
     el.addEventListener('blur', () => {
       seq++; closePop();
       if (fa.value && !isHollow()) { if (src === 'in') el.value = unitIn(el._canon || el.value); else if (src === 'nb') el.value = unitNb(el._canon || el.value); }
