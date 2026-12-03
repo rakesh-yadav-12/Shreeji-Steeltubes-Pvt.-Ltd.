@@ -413,9 +413,7 @@ function openPop(input, src, items, onPick) {
   pop.innerHTML = '';
   items.forEach(x => {
     const o = document.createElement('div');
-    o.innerHTML = src === 'in'
-      ? '<span>' + x.inch + '" inch</span><small>' + x.nb + ' NB &middot; OD ' + x.od + '</small>'
-      : '<span>' + x.nb + ' NB</span><small>' + x.inch + '" &middot; OD ' + x.od + '</small>';
+    o.innerHTML = '<span>' + (src === 'in' ? x.inch + '"' : x.nb + ' NB') + '</span>';   // only the value being typed
     o.addEventListener('mousedown', e => { e.preventDefault(); onPick(x); closePop(); });
     pop.appendChild(o);
   });
@@ -444,8 +442,10 @@ function wireSize(row, q, calc) {
   const wire = (el, src) => {
     let seq = 0, timer = 0;
     el.addEventListener('input', () => {
-      const raw = el.value.trim(), mine = ++seq;
+      let raw = el.value.trim(); const mine = ++seq;
+      if (src === 'nb') raw = raw.replace(/[^0-9.]/g, '');          // 20NB / 20 NB / 20nb / NB20 -> 20
       clearTimeout(timer);
+      if (src === 'nb' && !raw && el.value.trim()) { closePop(); return; }   // only letters typed so far
       if (!raw) { closePop(); (src === 'in' ? fnb : fin).value = ''; fa.value = ''; calc(); return; }
       timer = setTimeout(async () => {
         let d;
@@ -545,7 +545,7 @@ function addRow(focus, after) {
 
   row.querySelectorAll('input:not([type=hidden])').forEach(i => {
     i.addEventListener('input', () => {
-      const v = i.classList.contains('f-n') ? digits(i.value) : i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"']/g, '') : clean(i.value);
+      const v = i.classList.contains('f-n') ? digits(i.value) : i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"']/g, '') : i.classList.contains('f-nb') ? i.value.replace(/[^0-9.nbNB ]/g, '') : clean(i.value);
       if (v !== i.value) i.value = v;
       live();
     });
@@ -659,7 +659,7 @@ function addRateRow(focus, after) {
 
   row.querySelectorAll('input:not([type=hidden])').forEach(i => {
     i.addEventListener('input', () => {
-      const v = i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"']/g, '') : clean(i.value);
+      const v = i.classList.contains('f-in') ? i.value.replace(/[^0-9.\/ \-"']/g, '') : i.classList.contains('f-nb') ? i.value.replace(/[^0-9.nbNB ]/g, '') : clean(i.value);
       if (v !== i.value) i.value = v;
       live();
     });

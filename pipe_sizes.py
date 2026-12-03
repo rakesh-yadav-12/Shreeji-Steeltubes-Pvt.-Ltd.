@@ -42,6 +42,8 @@ def parse_inch(s):
 def search(by, q, limit=8):
     """by = 'in' (typed inch) or 'nb' (typed NB). Returns {"items": [...suggestions...], "exact": row or None}"""
     q = re.sub(r"\s+", " ", str(q or "").replace('"', "").strip())
+    if by == "nb":
+        q = re.sub(r"[^0-9.]", "", q)      # 20NB / 20 NB / 20nb / NB20 -> 20
     if not q:
         return {"items": [], "exact": None}
     if by == "nb":
