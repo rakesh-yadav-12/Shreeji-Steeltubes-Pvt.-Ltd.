@@ -27,11 +27,12 @@ def main(force=False):
 
     # 1. write test
     try:
-        r = d._healthcheck.insert_one({"t": db.now_ist()}); d._healthcheck.delete_one({"_id": r.inserted_id})
+        hc = d["healthcheck_tmp"]
+        r = hc.insert_one({"t": db.now_ist()}); hc.delete_one({"_id": r.inserted_id})
         print("Write test: OK (Atlas user can write)")
     except Exception as e:
         print("Write test: FAILED ->", e)
-        print("   Atlas -> Database Access -> user ko 'Read and write to any database' role do.")
+        print("   Agar error 'not authorized' jaisa ho: Atlas -> Database Access -> user ko 'Read and write to any database' role do.")
         return 1
 
     # 2. indexes + counts
