@@ -1,4 +1,4 @@
-"""MongoDB layer. Collections: admins, enquiries, customers, contacts, documents, chat_state, counters."""
+"""MongoDB layer. Collections: admins, enquiries, customers, contacts, documents, chat_state, counters, jobs, vendors, users, hidden_files, gst_cache, settings (+ GridFS 'files' for uploaded files)."""
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -89,6 +89,9 @@ def init(admin_phone, admin_pass, admin_name):
     except Exception as e: print("username index:", e)
     d.enquiries.create_index("no", unique=True)
     d.customers.create_index("phone")
+    for col, key, uniq in (("jobs", "no", True), ("vendors", "no", True), ("documents", "category", False)):
+        try: d[col].create_index(key, unique=uniq)
+        except Exception as e: print(f"{col}.{key} index:", e)
     if not d.admins.find_one({"phone": norm(admin_phone)}):
         d.admins.insert_one({"name": admin_name, "phone": norm(admin_phone),
                              "password_hash": generate_password_hash(admin_pass),

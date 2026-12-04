@@ -6,6 +6,7 @@ import os, re, json, secrets
 from urllib.parse import quote_plus, quote
 from datetime import datetime, timedelta
 import options as OPT
+import filestore as FS
 import about_fetch, i18n, confirm, gstverify, mailer, sheet_quote, sales_quote
 from db import database, get_state, set_state, next_no, now_ist, norm, get_lang, set_lang, set_utype
 from whatsapp import send_text, send_document, send_image, send_video
@@ -107,7 +108,7 @@ def catalog_docs(cat):
             out.append((f"/catalog-files/{cat}/{quote(fn)}", fn, re.sub(r"^\d+\s+", "", os.path.splitext(fn)[0].replace("_", " ").replace("-", " ").strip())))   # leading "01_" only sets the order; seen.add(fn)
     for d in database().documents.find({"category": cat}):
         fn = d.get("filename", "")
-        if fn and fn not in seen and not _hidden(fn, d.get("title")) and os.path.isfile(os.path.join(UPLOAD_DIR, fn)):
+        if fn and fn not in seen and not _hidden(fn, d.get("title")) and (os.path.isfile(os.path.join(UPLOAD_DIR, fn)) or FS.exists("uploads/" + fn)):      # on disk, or kept in Atlas (served via /files/, which restores it)
             out.append((f"/files/{quote(fn)}", fn, d.get("title") or fn)); seen.add(fn)
     return out
 

@@ -10,6 +10,7 @@ Saved in MongoDB collection `vendors`.  Uploaded documents are kept in the PRIVA
 import os, re, shutil
 from datetime import datetime
 from werkzeug.utils import secure_filename
+import filestore as FS          # Atlas (GridFS) copy of every vendor document
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VDIR = os.path.join(HERE, "vendor_docs")
@@ -161,6 +162,7 @@ def save_files(no, got):
     for k, (name, data) in got.items():
         fn = f"{k}{os.path.splitext(name)[1].lower()}"
         with open(os.path.join(folder, fn), "wb") as fh: fh.write(data)
+        FS.put(f"vendor_docs/{int(no)}/{fn}", data, name)       # also keep it in MongoDB Atlas
         meta[k] = {"name": name, "file": fn, "size": len(data)}
     return meta
 
@@ -169,10 +171,13 @@ def file_path(v, key):
     m = (v.get("files") or {}).get(key)
     if not m: return None
     p = os.path.abspath(os.path.join(VDIR, str(v["no"]), os.path.basename(m["file"])))
-    return p if p.startswith(os.path.abspath(VDIR) + os.sep) and os.path.isfile(p) else None
+    if not p.startswith(os.path.abspath(VDIR) + os.sep): return None
+    FS.restore(f"vendor_docs/{int(v['no'])}/{os.path.basename(m['file'])}", p)      # disk was wiped? bring it back from Atlas
+    return p if os.path.isfile(p) else None
 
 def remove_files(no):
     shutil.rmtree(os.path.join(VDIR, str(int(no))), ignore_errors=True)
+    FS.delete_prefix(f"vendor_docs/{int(no)}/")
 
 # ------------------------------------------------------------------ helpers shared by the admin pages / PDF
 def ref(v):

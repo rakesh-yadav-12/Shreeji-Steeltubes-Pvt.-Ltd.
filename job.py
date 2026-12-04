@@ -3,6 +3,7 @@ The page itself is drawn by templates/home.html (buildJB) from form() - one sing
 import os, re, shutil, hmac, hashlib
 from werkzeug.utils import secure_filename
 import options as OPT
+import filestore as FS          # Atlas (GridFS) copy of every resume
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JDIR = os.path.join(HERE, "job_resumes")          # private folder - files are only served to a logged-in admin
@@ -75,6 +76,7 @@ def read_resume(files):
 def save_resume(no, got):
     folder = os.path.join(JDIR, str(int(no))); os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "resume.pdf"), "wb") as fh: fh.write(got[1])
+    FS.put(f"job_resumes/{int(no)}/resume.pdf", got[1], got[0])       # also keep it in MongoDB Atlas
     return {"name": got[0], "file": "resume.pdf", "size": len(got[1])}
 
 def file_path(j):
@@ -82,9 +84,13 @@ def file_path(j):
     m = j.get("resume")
     if not isinstance(m, dict) or not m.get("file"): return None
     p = os.path.abspath(os.path.join(JDIR, str(j["no"]), os.path.basename(m["file"])))
-    return p if p.startswith(os.path.abspath(JDIR) + os.sep) and os.path.isfile(p) else None
+    if not p.startswith(os.path.abspath(JDIR) + os.sep): return None
+    FS.restore(f"job_resumes/{int(j['no'])}/{os.path.basename(m['file'])}", p)      # disk was wiped? bring it back from Atlas
+    return p if os.path.isfile(p) else None
 
-def remove_files(no): shutil.rmtree(os.path.join(JDIR, str(int(no))), ignore_errors=True)
+def remove_files(no):
+    shutil.rmtree(os.path.join(JDIR, str(int(no))), ignore_errors=True)
+    FS.delete_prefix(f"job_resumes/{int(no)}/")
 
 
 # ---- public (no-login) resume links: /job-resume/<no>/<token>  (token = HMAC of the application no. with SECRET_KEY, so it cannot be guessed) ----

@@ -12,6 +12,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import qrcode
 import db, bot, whatsapp, pdfgen, about_fetch, confirm, voice, vendor, mailer, job, sheet_quote, sales_quote, brevo, auth
+import filestore as FS      # Atlas (GridFS) copy of uploaded files
 from db import database, norm, ser, fmt_phone
 
 app = Flask(__name__)
@@ -481,6 +482,7 @@ def catalog_files(cat, name):
 
 @app.route("/files/<path:name>")   # public: chat / WhatsApp download catalog files from here
 def files(name):
+    FS.restore("uploads/" + os.path.basename(name), os.path.join(UPLOADS, os.path.basename(name)))      # disk wiped? fetch from Atlas
     r = send_from_directory(UPLOADS, name, as_attachment=bool(request.args.get("dl")))
     r.headers["Cache-Control"] = "no-store" if IS_DEV else "public, max-age=86400"
     return r
@@ -1060,7 +1062,7 @@ def _doc_rows(cat):
     for d in database().documents.find({"category": cat}).sort("_id", -1):
         fn = d.get("filename", "")
         up.append({"src": "db", "key": str(d["_id"]), "title": d.get("title") or fn, "filename": fn, "url": f"/files/{quote(fn)}",
-                   "missing": not os.path.isfile(os.path.join(UPLOADS, fn)), "is_img": fn.lower().endswith(IMG_EXT)})
+                   "missing": not (os.path.isfile(os.path.join(UPLOADS, fn)) or FS.exists("uploads/" + fn)), "is_img": fn.lower().endswith(IMG_EXT)})
     if os.path.isdir(folder):
         for fn in sorted(os.listdir(folder)):
             if fn.startswith(".") or fn in hid or not os.path.isfile(os.path.join(folder, fn)) or fn.lower().endswith((".txt", ".md")): continue
@@ -1075,7 +1077,7 @@ def _safe_upload_name(orig):
         ext = ext or os.path.splitext(orig or "")[1].lower()
         base = "upload_" + time.strftime("%Y%m%d_%H%M%S")
     name = base + ext
-    if os.path.exists(os.path.join(UPLOADS, name)): name = f"{base}_{int(time.time())}{ext}"
+    if os.path.exists(os.path.join(UPLOADS, name)) or FS.exists("uploads/" + name): name = f"{base}_{int(time.time())}{ext}"
     return name
 
 @app.errorhandler(500)
@@ -1113,6 +1115,7 @@ def admin_docs():
             os.makedirs(UPLOADS, exist_ok=True)
             name = _safe_upload_name(f.filename)
             f.save(os.path.join(UPLOADS, name))
+            FS.put_path("uploads/" + name, os.path.join(UPLOADS, name), f.filename)       # also keep it in MongoDB Atlas
             title = title_in if (title_in and len(files) == 1) else os.path.splitext(name)[0].replace("_", " ")
             database().documents.insert_one({"category": cat, "title": title, "filename": name}); n_ok += 1
         if n_ok: flash(f"Uploaded {n_ok} file" + ("" if n_ok == 1 else "s"))
@@ -1133,6 +1136,7 @@ def delete_doc():
             if fn and not database().documents.find_one({"filename": fn}):      # remove the file too, unless another entry still uses it
                 try: os.remove(os.path.join(UPLOADS, secure_filename(fn)))
                 except OSError: pass
+                FS.delete("uploads/" + secure_filename(fn))
     elif src == "folder":
         try: os.remove(os.path.join(bot.CATALOG_DIR, secure_filename(cat), secure_filename(key)))
         except OSError: pass
