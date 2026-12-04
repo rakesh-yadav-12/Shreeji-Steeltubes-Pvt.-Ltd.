@@ -17,12 +17,12 @@
 </style>
 
 <div class="card">
-<h3>Upload catalog / technical file</h3>
+<h3>⬆ Upload catalog / technical file</h3>
 <form method="post" enctype="multipart/form-data" class="row">
 <select name="category" onchange="location.href='?cat='+this.value">
 {% for k, label in cats %}<option value="{{k}}" {{'selected' if k == cat}}>{{label}} ({{counts[k]}})</option>{% endfor %}
 </select>
-<input name="title" placeholder="Title (optional)"><input type="file" name="file" multiple required {% if cat in ('godown','office') %}accept="image/*"{% endif %}><button>Upload</button>
+<input name="title" placeholder="Title (optional)"><input type="file" name="file" multiple required {% if cat in ('godown','office') %}accept="image/*"{% endif %}><button>⬆ Upload</button>
 </form>
 </div>
 
@@ -38,7 +38,7 @@
 {% if not d.missing %}<a class="s" href="{{d.url}}?dl=1" style="margin-right:6px">Download</a>{% endif %}
 <form method="post" action="/admin/documents/delete" style="display:inline" data-title="{{d.title}}">
 <input type="hidden" name="cat" value="{{cat}}"><input type="hidden" name="src" value="{{d.src}}"><input type="hidden" name="key" value="{{d.key}}">
-<button type="button" class="s dm-open">Delete</button></form></td>
+<button type="button" class="s dm-open">🗑 Delete</button></form></td>
 </tr>{% else %}<tr><td colspan="5" style="color:var(--mute)">No files in this category yet. Upload one above.</td></tr>{% endfor %}
 </table>
 </div>
@@ -49,7 +49,7 @@
 <h4 id="dmTitle">Delete this file?</h4>
 <span class="dm-name" id="dmName"></span>
 <p>This will permanently remove it from the chat as well. This action cannot be undone.</p>
-<div class="dm-act"><button type="button" class="dm-cancel" id="dmNo">Cancel</button><button type="button" class="dm-ok" id="dmYes">Yes, Delete</button></div>
+<div class="dm-act"><button type="button" class="dm-cancel" id="dmNo">✕ Cancel</button><button type="button" class="dm-ok" id="dmYes">🗑 Yes, Delete</button></div>
 </div>
 </div>
 <script>

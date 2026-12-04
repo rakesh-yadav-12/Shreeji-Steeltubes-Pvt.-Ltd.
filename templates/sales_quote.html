@@ -27,6 +27,6 @@ button{background:#14753c;color:#fff;border:0;border-radius:6px;padding:12px 22p
 {% else %}
 <form method="post"><label><b>Write the price / quotation</b> – it is mailed to <i>{{e.email}}</i> the moment you press Send</label>
 <textarea name="price" placeholder="e.g. 50 NB, 3.2 mm, 6 m – Rs. 68,500 per MT + GST, ex-godown Mumbai. Ready stock. Valid till Saturday.">{{draft}}</textarea>
-<button type="submit">{{ 'Send again to customer' if e.sq_price else 'Send to customer' }}</button></form>
+<button type="submit">{{ '📤 Send again to customer' if e.sq_price else '📤 Send to customer' }}</button></form>
 {% endif %}
 <p class="mute" style="margin-top:18px">Shreeji SteelTubes Pvt. Ltd.</p></div></body></html>

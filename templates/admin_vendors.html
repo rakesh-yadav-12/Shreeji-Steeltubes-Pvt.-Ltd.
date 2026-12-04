@@ -8,7 +8,7 @@
   </div>
   <div class="row"><a class="btn g" href="/admin/vendors/export.csv?status={{status}}&q={{q}}">⬇ CSV</a></div>
  </div>
- <form class="row" method="get" style="margin-top:8px"><input type="hidden" name="status" value="{{status}}"><input name="q" value="{{q}}" placeholder="🔍 Search firm / contact / mobile / PAN / GST / city / product / vendor code…"><button>Search</button>{% if q or status %}<a class="btn g" href="/admin/vendors">Clear</a>{% endif %}</form>
+ <form class="row" method="get" style="margin-top:8px"><input type="hidden" name="status" value="{{status}}"><input name="q" value="{{q}}" placeholder="🔍 Search firm / contact / mobile / PAN / GST / city / product / vendor code…"><button>🔍 Search</button>{% if q or status %}<a class="btn g" href="/admin/vendors">Clear</a>{% endif %}</form>
 </div>
 <div class="card" style="padding:0"><table>
 <tr><th>#</th><th>Date</th><th>Firm</th><th>Contact</th><th>Statutory</th><th>Products / Services</th><th>Docs</th><th>Status</th><th></th></tr>

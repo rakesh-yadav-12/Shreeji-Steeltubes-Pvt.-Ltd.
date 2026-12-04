@@ -2,7 +2,7 @@
 <datalist id="depts">{% for d in depts %}<option value="{{d}}">{% endfor %}
 <option value="ACCOUNT DEPARTMENT"><option value="BILLING AND TC"><option value="SALES"><option value="PAYMENT"><option value="GODOWN"><option value="OPERATION"><option value="ADMIN"></datalist>
 
-<div class="card"><h3>Add new contact</h3>
+<div class="card"><h3>➕ Add new contact</h3>
 <p style="margin-top:0;color:#666">Pick an existing department (or type a new one). The contact is filled under that department in the chatbot → option 3.</p>
 <form method="post" class="cform"><div class="cgrid">
 <label>Department<input name="department" list="depts" placeholder="e.g. ACCOUNT DEPARTMENT" required></label>
@@ -11,7 +11,7 @@
 <label>Contact no<input name="phone" placeholder="Contact no" inputmode="tel"></label>
 <label>Direct Line No.<input name="direct_line" placeholder="e.g. 022-41718806" inputmode="tel"></label>
 <label>Email<input name="email" placeholder="Email" inputmode="email"></label>
-</div><button>Add</button></form></div>
+</div><button>＋ Add</button></form></div>
 
 {% for dept, rows in groups.items() %}
 <div class="card"><h3>{{dept}}</h3>
@@ -24,7 +24,7 @@
 <label>Contact no<input name="phone" value="{{r.phone}}" inputmode="tel"></label>
 <label>Direct Line No.<input name="direct_line" value="{{r.direct_line or ''}}" inputmode="tel"></label>
 <label>Email<input name="email" value="{{r.email}}" inputmode="email"></label>
-</div><button>Save</button>
-<button name="delete_id" value="{{r.id}}" onclick="return confirm('Delete this contact?')" style="background:#c0392b">Delete</button></form>
+</div><button>💾 Save</button>
+<button name="delete_id" value="{{r.id}}" onclick="return confirm('Delete this contact?')" style="background:#c0392b">🗑 Delete</button></form>
 {% endfor %}</div>
 {% endfor %}{% endblock %}

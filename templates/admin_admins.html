@@ -55,7 +55,7 @@ table.am tr:hover td:last-child{background:#fafbff}
 
 <div class="card">
  <div class="am-head">
-  <h3>Admin accounts</h3><span class="sp"></span>
+  <h3>🔐 Admin accounts</h3><span class="sp"></span>
   <input class="am-search" id="q" type="search" placeholder="Search name, username, mobile, email" oninput="amFilter()">
   <button class="btn add" type="button" onclick="amOpen('mAdd')">＋ Add admin</button>
  </div>
@@ -105,9 +105,9 @@ table.am tr:hover td:last-child{background:#fafbff}
    <label class="fld">Mobile number<span class="phn"><b>+91</b><input name="phone" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="10-digit number"></span></label>
   </div>
   <label class="fld">Email <span class="hint">(optional — receives enquiry PDFs)</span><input name="email" type="email" placeholder="name@example.com"></label>
-  <label class="fld">Password<span class="pw"><input name="password" type="password" required minlength="{{min_pw}}" autocomplete="new-password"><button type="button" onclick="amShow(this)">Show</button></span><small class="hint">Minimum {{min_pw}} characters</small></label>
+  <label class="fld">Password<span class="pw"><input name="password" type="password" required minlength="{{min_pw}}" autocomplete="new-password"><button type="button" onclick="amShow(this)">👁 Show</button></span><small class="hint">Minimum {{min_pw}} characters</small></label>
  </div>
- <div class="mf"><button type="button" class="btn gh" onclick="this.closest('dialog').close()">Cancel</button><button class="btn" style="margin:0">Add admin</button></div>
+ <div class="mf"><button type="button" class="btn gh" onclick="this.closest('dialog').close()">✕ Cancel</button><button class="btn" style="margin:0">＋ Add admin</button></div>
 </form></dialog>
 
 <!-- EDIT -->
@@ -120,16 +120,16 @@ table.am tr:hover td:last-child{background:#fafbff}
    <label class="fld">Mobile number<span class="phn"><b>+91</b><input name="phone" id="ePhone" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric"></span></label>
   </div>
   <label class="fld">Email <span class="hint">(receives enquiry PDFs)</span><input name="email" id="eEmail" type="email" placeholder="name@example.com"></label>
-  <label class="fld">New password <span class="hint">(leave blank to keep the current one)</span><span class="pw"><input name="password" type="password" minlength="{{min_pw}}" autocomplete="new-password" placeholder="New password"><button type="button" onclick="amShow(this)">Show</button></span></label>
+  <label class="fld">New password <span class="hint">(leave blank to keep the current one)</span><span class="pw"><input name="password" type="password" minlength="{{min_pw}}" autocomplete="new-password" placeholder="New password"><button type="button" onclick="amShow(this)">👁 Show</button></span></label>
  </div>
- <div class="mf"><button type="button" class="btn gh" onclick="this.closest('dialog').close()">Cancel</button><button class="btn" style="margin:0">Save changes</button></div>
+ <div class="mf"><button type="button" class="btn gh" onclick="this.closest('dialog').close()">✕ Cancel</button><button class="btn" style="margin:0">💾 Save changes</button></div>
 </form></dialog>
 
 <!-- DELETE -->
 <dialog id="mDel"><form method="post" id="dForm">
  <div class="mh"><h3>Delete admin?</h3><button type="button" class="x" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div>
  <div class="danger-txt">Are you sure you want to delete <b id="dName"></b>? They will lose access to the admin panel immediately and will stop receiving enquiry / job emails. <b>This cannot be undone.</b></div>
- <div class="mf"><button type="button" class="btn gh" onclick="this.closest('dialog').close()">Cancel</button><button class="btn dg">Yes, delete</button></div>
+ <div class="mf"><button type="button" class="btn gh" onclick="this.closest('dialog').close()">✕ Cancel</button><button class="btn dg">🗑 Yes, delete</button></div>
 </form></dialog>
 
 <script>

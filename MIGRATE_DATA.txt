@@ -1,0 +1,16 @@
+DATA NAYE MONGODB ME LANE KE STEPS
+==================================
+Zip me enquiries/customers ka data nahi hota - wo purane Atlas cluster (pcou4xf) me hai. Use naye cluster (yeuljel) me copy karo:
+
+1. .env kholo: MONGO_URI me APNA_PASSWORD ki jagah naye cluster ke user ka password likho.
+   OLD_MONGO_URI me purane cluster ka password pehle se hai (agar badla ho to wahan sahi karo).
+2. Atlas > Network Access me dono clusters ke projects me 0.0.0.0/0 allow ho.
+3. Terminal:   pip install -r requirements.txt
+               python migrate_atlas.py          (purana data -> naya cluster)
+               python atlas_sync.py             (counts + job_resumes/uploads files check)
+4. Agar migrate_atlas.py bole "OLD database khali hai" to upar print hui database list me se naam chuno
+   (jaise srj_whatsapp_bot) aur .env me OLD_MONGO_DB=<wo naam> likh ke dobara chalao.
+5. Render > Environment me MONGO_URI (naya) aur MONGO_DB=srj_bot daalo (OLD_* wali values Render me NAHI chahiye).
+
+Note: Purana cluster delete ho chuka ho ya pause hai to Atlas me use pehle Resume karo. Delete ho chuka ho to data
+sirf Atlas ke backup/snapshot se wapas aa sakta hai.

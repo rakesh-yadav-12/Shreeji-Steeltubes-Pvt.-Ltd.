@@ -58,14 +58,14 @@
 </style>
 
 <div class="jx-bar">
- <h3>Job Applications</h3>
- <button class="jx-chip on" data-f="all">All <b>{{cnt.all}}</b></button>
- <button class="jx-chip" data-f="new">New <b>{{cnt.new}}</b></button>
- <button class="jx-chip" data-f="Scheduled">Awaiting reply <b>{{cnt.wait}}</b></button>
- <button class="jx-chip" data-f="Accepted">Accepted <b>{{cnt.acc}}</b></button>
- <button class="jx-chip" data-f="Selected">Selected <b>{{cnt.sel}}</b></button>
- <button class="jx-chip" data-f="Rejected">Rejected <b>{{cnt.rej}}</b></button>
- <button class="jx-chip" data-f="Declined">Declined <b>{{cnt.dec}}</b></button>
+ <h3>💼 Job Applications</h3>
+ <button class="jx-chip on" data-f="all">📋 All <b>{{cnt.all}}</b></button>
+ <button class="jx-chip" data-f="new">✨ New <b>{{cnt.new}}</b></button>
+ <button class="jx-chip" data-f="Scheduled">⏳ Awaiting reply <b>{{cnt.wait}}</b></button>
+ <button class="jx-chip" data-f="Accepted">✅ Accepted <b>{{cnt.acc}}</b></button>
+ <button class="jx-chip" data-f="Selected">★ Selected <b>{{cnt.sel}}</b></button>
+ <button class="jx-chip" data-f="Rejected">✗ Rejected <b>{{cnt.rej}}</b></button>
+ <button class="jx-chip" data-f="Declined">🚫 Declined <b>{{cnt.dec}}</b></button>
  <input class="jx-search" id="jxq" type="search" placeholder="Search name, phone, position…">
 </div>
 
@@ -141,7 +141,7 @@
       <p class="hint">Candidate gets a mail with Accept / Decline buttons.</p>
       <input type="date" name="date" value="{{r.interview_date or ''}}" required>
       <input type="time" name="time" value="{{r.interview_time or ''}}" required>
-      <button>Send interview mail</button>
+      <button>📧 Send interview mail</button>
      </form>
     </details>
     {% endif %}
@@ -166,7 +166,7 @@
    {# 5 · Delete (only when the process is closed) #}
    <div>
     {% if closed %}
-    <form method="post" action="/admin/jobs/{{r.no}}/delete" onsubmit="return confirm('Delete application #{{r.no}} ({{r.name}})? This cannot be undone.')"><button class="jx-del">Delete</button></form>
+    <form method="post" action="/admin/jobs/{{r.no}}/delete" onsubmit="return confirm('Delete application #{{r.no}} ({{r.name}})? This cannot be undone.')"><button class="jx-del">🗑 Delete</button></form>
     {% else %}<span class="btn jx-lock" title="Finish the steps first: resume → interview → reply → final decision">🔒 Delete</span>{% endif %}
    </div>
   </div>

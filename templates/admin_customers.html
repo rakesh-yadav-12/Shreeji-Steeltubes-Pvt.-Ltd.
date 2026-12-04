@@ -79,7 +79,7 @@ a.cu-en:hover{background:#d2d9ff}
   <form class="cu-search" method="get">
    <div class="box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
    <input name="q" value="{{q}}" placeholder="Search by name, company, GST or phone number" aria-label="Search customers"></div>
-   <button type="submit">Search</button>{% if q %}<a href="/admin/customers">Clear</a>{% endif %}
+   <button type="submit">🔍 Search</button>{% if q %}<a href="/admin/customers">Clear</a>{% endif %}
   </form>
  </div>
  <form id="cu-bulkf" method="post" action="/admin/customers/bulk-delete"><input type="hidden" name="q" value="{{q}}"></form>
