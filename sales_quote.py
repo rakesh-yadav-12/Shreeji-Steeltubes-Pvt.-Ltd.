@@ -150,28 +150,36 @@ def _sales_text(doc, checks):
 
 
 def _sales_html(doc, checks):
+    """Same simple layout as before (customer line, Requirement/Availability table, green button) - just cleaner and more professional. No animation."""
     colors = {"available": "#14753c", "unavailable": "#a52828", "unknown": "#9a6700"}
+    bgs = {"available": "#eaf6ef", "unavailable": "#fbeaea", "unknown": "#fff6df"}
+    B = "border:1px solid #dde1ee"
     rows = ""
     for c in checks:
         it = c["item"]
-        extra = "".join(f"<div style='font-size:12px;color:#555'>{escape(_row_text(r))}</div>" for r in c["rows"][:3])
-        rows += (f"<tr><td style='padding:8px;border:1px solid #ddd'>{c['n']}</td>"
-                 f"<td style='padding:8px;border:1px solid #ddd'><b>{escape(str(it.get('product', '-')))}</b><br>"
+        extra = "".join(f"<div style='font-size:12px;font-weight:normal;color:#555;margin-top:3px'>{escape(_row_text(r))}</div>" for r in c["rows"][:3])
+        rows += (f"<tr><td style='padding:10px;{B};text-align:center;color:#555'>{c['n']}</td>"
+                 f"<td style='padding:10px;{B};line-height:1.55'><b style='color:#1b2147'>{escape(str(it.get('product', '-')))}</b><br>"
                  f"Size {escape(str(it.get('size', '-')))} | Thk {escape(str(it.get('thickness', '-')))} | "
                  f"Length {escape(str(it.get('length', '-')))} | Qty {escape(str(it.get('qty', '-')))}<br>"
                  f"Grade {escape(str(it.get('grade', '-')))} | {escape(str(it.get('standard', '-')))}</td>"
-                 f"<td style='padding:8px;border:1px solid #ddd;color:{colors[c['status']]};font-weight:bold'>{escape(LABEL[c['status']])}{extra}</td></tr>")
+                 f"<td style='padding:10px;{B};background:{bgs[c['status']]};color:{colors[c['status']]};font-weight:bold'>{escape(LABEL[c['status']])}{extra}</td></tr>")
     reply = ("<p style='font-size:13px;color:#444'>Or simply <b>reply to this mail</b> and write the price - the customer gets it automatically.</p>"
              if imap_ready() else "")
-    return (f"<div style='font-family:Arial,sans-serif;max-width:640px'>"
-            f"<h3 style='margin:0 0 6px'>New enquiry #{doc['no']} - stock check</h3>"
-            f"<p style='margin:0 0 10px;font-size:14px'><b>{escape(str(doc.get('name', '-')))}</b> ({escape(str(doc.get('company') or '-'))})<br>"
-            f"📞 {escape(str(doc.get('phone', '-')))} &nbsp; ✉ {escape(str(doc.get('email') or 'NOT GIVEN - call the customer'))}</p>"
-            f"<table style='border-collapse:collapse;font-size:13px;width:100%'><tr style='background:#f1f1f1'><th style='padding:8px;border:1px solid #ddd'>#</th>"
-            f"<th style='padding:8px;border:1px solid #ddd;text-align:left'>Requirement</th><th style='padding:8px;border:1px solid #ddd;text-align:left'>Availability</th></tr>{rows}</table>"
-            f"<p style='margin:18px 0'><a href='{escape(link(doc['no']))}' style='background:#14753c;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold'>"
-            f"✍ Write price &amp; send to customer</a></p>{reply}"
-            f"<p style='font-size:12px;color:#888'>Shreeji SteelTubes Pvt. Ltd. chatbot (automatic mail)</p></div>")
+    return (f"<div style='background:#f2f4fa;padding:18px 8px'>"
+            f"<div style='font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #dde1ee;border-radius:8px;overflow:hidden'>"
+            f"<div style='background:#26399e;color:#ffffff;padding:14px 22px'>"
+            f"<div style='font-size:11px;letter-spacing:1.5px;color:#c9d3ff'>SHREEJI STEELTUBES PVT. LTD.</div>"
+            f"<div style='font-size:19px;font-weight:bold;margin-top:3px'>New enquiry #{doc['no']} - stock check</div></div>"
+            f"<div style='padding:20px 22px'>"
+            f"<p style='margin:0 0 16px;font-size:14px;line-height:1.7;color:#222'><b style='font-size:15px'>{escape(str(doc.get('name', '-')))}</b> ({escape(str(doc.get('company') or '-'))})<br>"
+            f"&#128222; {escape(str(doc.get('phone', '-')))} &nbsp;&nbsp; &#9993; {escape(str(doc.get('email') or 'NOT GIVEN - call the customer'))}</p>"
+            f"<table style='border-collapse:collapse;font-size:13px;width:100%;color:#222'><tr style='background:#eef0f8'><th style='padding:9px;{B}'>#</th>"
+            f"<th style='padding:9px;{B};text-align:left'>Requirement</th><th style='padding:9px;{B};text-align:left'>Availability</th></tr>{rows}</table>"
+            f"<p style='margin:22px 0 14px'><a href='{escape(link(doc['no']))}' style='background:#14753c;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block'>"
+            f"&#9998; Write price &amp; send to customer</a></p>{reply}</div>"
+            f"<div style='background:#f7f8fc;border-top:1px solid #dde1ee;padding:11px 22px;font-size:12px;color:#888'>Shreeji SteelTubes Pvt. Ltd. chatbot (automatic mail)</div>"
+            f"</div></div>")
 
 
 def send_to_sales(doc):
