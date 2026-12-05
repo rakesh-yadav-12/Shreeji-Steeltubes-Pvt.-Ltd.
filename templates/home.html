@@ -2215,23 +2215,32 @@ function endSplash(instant){const s=document.getElementById('splash');if(started
   const d=document.createElement('div');d.className='day';d.textContent='Today';msgs.appendChild(d);
   const m={type:'text',text:'👋 Welcome to *Shreeji SteelTubes Pvt. Ltd.*\nType *Hi* to get started.',chips:[['Hi','hi']],ph:'Type a message…'};render(m);LOG.push({b:m});saveLog();ui([m]);try{welcomeVoice()}catch(e){}};
  if(instant){s.style.pointerEvents='none';done()}else setTimeout(done,450)}
-/* Spoken welcome: says the greeting out loud once, right when the welcome bubble first appears.
-   Uses the browser's own text-to-speech (no API key). Browsers (Chrome / Safari / Edge) block sound before the visitor has touched the
-   page, so we try straight away and, if the browser refuses, speak on the visitor's very first tap / click / key press instead. */
+/* Spoken welcome (HINDI): says the greeting out loud once, right when the welcome bubble first appears.
+   Uses the browser's own text-to-speech (no API key) and picks the most natural, human-sounding Hindi voice installed on the device
+   (e.g. Microsoft Swara "Natural" on Edge/Windows, Google Hindi on Chrome/Android, Lekha on iPhone/Mac).
+   Browsers (Chrome / Safari / Edge) block sound before the visitor has touched the page, so we try straight away and, if the browser
+   refuses, speak on the visitor's very first tap / click / key press instead. */
 function welcomeVoice(){
  if(window.__WV||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
  window.__WV=1;
- const TXT='Welcome to Shreeji SteelTubes Private Limited. Type Hi to get started.',EV=['pointerdown','touchstart','keydown'];
+ const TXT='\u0928\u092E\u0938\u094D\u0924\u0947! \u0936\u094D\u0930\u0940\u091C\u0940 \u0938\u094D\u091F\u0940\u0932\u091F\u094D\u092F\u0942\u092C\u094D\u0938 \u092A\u094D\u0930\u093E\u0907\u0935\u0947\u091F \u0932\u093F\u092E\u093F\u091F\u0947\u0921 \u092E\u0947\u0902 \u0906\u092A\u0915\u093E \u0938\u094D\u0935\u093E\u0917\u0924 \u0939\u0948\u0964 \u0936\u0941\u0930\u0942 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u2018\u0939\u093E\u092F\u2019 \u0932\u093F\u0916\u093F\u090F\u0964',
+  EV=['pointerdown','touchstart','keydown'],ss=window.speechSynthesis;
  let started=false,armed=false,gesture=false;
- const say=()=>{try{const ss=window.speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(TXT);
-   u.lang='en-IN';u.rate=.95;u.pitch=1;u.volume=1;
-   const vs=ss.getVoices?ss.getVoices():[],v=vs.find(x=>/en[-_]IN/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
+ const pick=()=>{const hv=(ss.getVoices?ss.getVoices():[]).filter(x=>/^hi([-_]|$)/i.test(x.lang)||/hindi|\u0939\u093F\u0928\u094D\u0926\u0940/i.test(x.name));
+   const sc=x=>(/natural|neural|online/i.test(x.name)?4:0)+(/google/i.test(x.name)?3:0)+(/swara|kalpana|lekha|neerja|female/i.test(x.name)?2:0)-(/hemant|madhur|male/i.test(x.name)&&!/female/i.test(x.name)?1:0);
+   return hv.sort((a,b)=>sc(b)-sc(a))[0]};
+ const speak=()=>{try{ss.cancel();const u=new SpeechSynthesisUtterance(TXT);u.lang='hi-IN';u.rate=.92;u.pitch=1;u.volume=1;
+   const v=pick();if(v){u.voice=v;u.lang=v.lang||'hi-IN'}
    u.onstart=()=>{started=true};u.onerror=()=>{if(!started&&!gesture)arm()};
    ss.speak(u)}catch(e){}};
+ const say=()=>{ // voices load a moment after page load on some browsers - wait briefly for them
+   if(ss.getVoices&&ss.getVoices().length){speak();return}
+   let d=false;const go=()=>{if(d)return;d=true;speak()};
+   try{ss.addEventListener('voiceschanged',go,{once:true})}catch(e){}setTimeout(go,500)};
  const arm=()=>{if(armed||started)return;armed=true;
    const go=()=>{EV.forEach(e=>document.removeEventListener(e,go,true));if(started)return;gesture=true;say()};
    EV.forEach(e=>document.addEventListener(e,go,true))};
- say();setTimeout(()=>{if(!started)arm()},1200)}
+ say();setTimeout(()=>{if(!started)arm()},1600)}
 
 /* page REFRESH (F5 / reload / pull-down) = fresh conversation: the old chat is wiped here and on the server, while the screen you are on stays open.
    Back / forward / reopening a closed tab still keep the chat. */
