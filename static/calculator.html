@@ -119,9 +119,9 @@ body{margin:0;height:100vh;height:100dvh;display:flex;align-items:center;justify
   .tabs button{flex:1}
   .sec{margin-top:14px}
   .wrap{border:0;background:transparent;overflow-x:hidden;overflow-y:auto}
-  .wc-tbl,.wc-tbl[data-view=round]{min-width:0}
+  .wc-tbl,.wc-tbl[data-view]{min-width:0;width:100%}   /* round / hollow / mixed: never wider than the screen */
   .wc-head{display:none}
-  .wc-line,.wc-tbl[data-view=round] .wc-line{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+  .wc-line,.wc-tbl[data-view] .wc-line{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
   .wc-data{padding:14px 12px;margin-bottom:12px;border:1px solid var(--ln);border-radius:16px;background:#fff;box-shadow:0 3px 10px #161b6610}
   #wc-rows .wc-data:first-child,#rt-rows .wc-data:first-child{border-top:1px solid var(--ln)}
   .wc-data:before{content:"Pipe " counter(pc);grid-column:1/-1;font-size:13px;font-weight:700;color:var(--brand)}
