@@ -393,6 +393,17 @@ footer{background:#f0f1f5;border-top:0;padding:8px 10px calc(8px + env(safe-area
 .ct-card{background:#f3f4f8;padding:34px 30px 30px;box-shadow:0 10px 36px #0000001c}.ct-card h2{margin:0 0 10px;font-size:28px;font-weight:700;color:#4a4a4a}.ct-card>p{margin:0 0 24px;font-size:16px;line-height:1.7;color:#444}
 .ct-i{display:flex;gap:16px;margin-bottom:22px}.ct-i svg{flex:none;width:28px;height:28px;margin-top:2px;stroke:#444;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .ct-i b{display:block;font-size:17px;color:#444;margin-bottom:3px}.ct-i span,.ct-i a{font-size:15px;line-height:1.75;color:#444;text-decoration:none;word-break:break-word}.ct-i a.vm{display:inline-block;margin-top:4px;font-weight:700;color:#041262;cursor:pointer;border-bottom:1px solid #041262}
+.ct-i{cursor:pointer;border-radius:14px;padding:10px 12px;margin:0 -12px 14px;transition:background .25s ease,transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease}
+.ct-i:hover{background:#eef1fb;transform:translateX(6px);box-shadow:0 6px 18px #0000000f}
+.ct-i:active{transform:translateX(6px) scale(.98)}
+.ct-icon{position:relative;flex:none;width:28px;height:28px;margin-top:2px}
+.ct-icon svg{position:absolute;inset:0;width:28px;height:28px;stroke:#444;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s ease,transform .25s ease,opacity .2s ease}
+.ct-icon .ct-em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;opacity:0;transform:scale(.3) rotate(-25deg);transition:opacity .22s ease,transform .32s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.ct-i:hover .ct-icon svg{stroke:#041262;transform:scale(1.14)}
+.ct-i.ct-call:hover .ct-icon svg{animation:ctRing .55s ease}
+@keyframes ctRing{0%,100%{transform:rotate(0) scale(1.14)}20%{transform:rotate(-16deg) scale(1.14)}40%{transform:rotate(13deg) scale(1.14)}60%{transform:rotate(-9deg) scale(1.14)}80%{transform:rotate(5deg) scale(1.14)}}
+.ct-i.pop .ct-icon svg{opacity:0;transform:scale(.4)}
+.ct-i.pop .ct-icon .ct-em{opacity:1;transform:scale(1) rotate(0)}
 .ct-fm h2{margin:0;color:#041262;font-size:30px;font-weight:700;letter-spacing:-.5px}.ct-fm .qa-ln{margin:16px 0 28px;margin-left:0}
 .ct-g{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px}.ct-g .full{grid-column:1/-1}
 .ct-f input,.ct-f textarea{display:block;width:100%;box-sizing:border-box;padding:22px 20px;font:inherit;font-size:16px;color:#333;background:#f3f4f8;border:1px solid transparent;border-radius:2px;outline:0}.ct-f textarea{min-height:170px;resize:vertical}
@@ -1442,7 +1453,8 @@ function buildDL(){const el=document.getElementById('dl');el.scrollTo(0,0);
  +''}
 const CT_LOC={off:{t:'Head Office',n:'M/s. Shreeji SteelTubes Pvt Ltd Office',a:'314/315, Hive 67, 3rd Floor, Poisar Gymkhana Road, Mahavir Nagar, Near Raghuleela Mall, Kandivali West, Mumbai 400067.',q:'Shreeji SteelTubes Pvt Ltd, Hive 67, Poisar Gymkhana Road, Kandivali West, Mumbai 400067'},
  yard:{t:'Kalamboli Stock Yard',n:'M/s. Shreeji SteelTubes Pvt Ltd',a:'Plot 1923/1924/1870/1630A/1669/1880/1667/980, Khedupada, Near New Taloja Bridge, Near Steel Chamber Kanta 2, Kalamboli. Dist.: Raigad 410218. Maharashtra',q:'Shreeji Steel Tubes Warehouse Plot 1923, Sector AWC, Kalamboli, Panvel, Maharashtra 410218'}};
-const CT_IC={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>',pin:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',call:'<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',mail:'<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3zM3 10l9 6 9-6"/></svg>'};
+const CT_IC={home:'<div class="ct-icon"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></div>',pin:'<div class="ct-icon"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></div>',call:'<div class="ct-icon"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span class="ct-em">\uD83D\uDCDE</span></div>',mail:'<div class="ct-icon"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3zM3 10l9 6 9-6"/></svg></div>'};
+function ctPop(el){if(!el)return;el.classList.add('pop');clearTimeout(el._ctT);el._ctT=setTimeout(()=>el.classList.remove('pop'),900)}
 function buildCT(){const el=document.getElementById('ct');el.scrollTo(0,0);
  const mu=q=>'https://www.google.com/maps?q='+encodeURIComponent(q)+'&output=embed',du=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
  const loc=(k,ic)=>{const L=CT_LOC[k];return '<div class="ct-i">'+CT_IC[ic]+'<div><b>'+esc(L.t)+'</b><span>'+esc(L.n)+'<br>'+esc(L.a).replace(/\//g,'/\u200B')+'</span><br><a class="vm" data-m="'+k+'">View on map \u2193</a></div></div>'};
@@ -1450,8 +1462,8 @@ function buildCT(){const el=document.getElementById('ct');el.scrollTo(0,0);
  const map=k=>{const L=CT_LOC[k];return '<div class="ct-m" id="cm-'+k+'"><div class="ct-mh"><b>\uD83D\uDCCD '+esc(L.t)+'</b><a href="'+du(L.q)+'" target="_blank" rel="noopener">Get Directions</a></div><p>'+esc(L.a)+'</p><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="'+esc(L.t)+' map" src="'+mu(L.q)+'"></iframe></div>'};
  el.innerHTML='<div class="ab-ban cl-ban"><h1>Contact</h1></div>'
  +'<div class="ct-w"><div class="ct-card"><h2>Contact Details</h2><p>Get in touch with us for any questions about our industries.</p>'+loc('off','home')+loc('yard','pin')
- +'<div class="ct-i">'+CT_IC.call+'<div><b>Call Support</b><a href="tel:+912241718888">022 4171 8888</a></div></div>'
- +'<div class="ct-i">'+CT_IC.call+'<div><b>Mobile</b><a href="tel:+919920050742">9920050742</a></div></div>'
+ +'<div class="ct-i ct-call" onclick="ctPop(this)">'+CT_IC.call+'<div><b>Call Support</b><a href="tel:+912241718888">022 4171 8888</a></div></div>'
+ +'<div class="ct-i ct-call" onclick="ctPop(this)">'+CT_IC.call+'<div><b>Mobile</b><a href="tel:+919920050742">9920050742</a></div></div>'
  +'<div class="ct-i">'+CT_IC.mail+'<div><b>Sales</b><a href="mailto:sales@shreejisteeltubes.com">sales@shreejisteeltubes.com</a></div></div>'
  +'<div class="ct-i">'+CT_IC.mail+'<div><b>Accounts</b><a href="mailto:accounts@shreejisteeltubes.com">accounts@shreejisteeltubes.com</a></div></div>'
  +'</div>'
