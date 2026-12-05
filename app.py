@@ -748,6 +748,13 @@ def bulk_delete_enquiries():       # delete the ticked enquiries, or ALL enquiri
 ENQ_CSV_COLS = ["no", "created", "name", "company", "gst", "uc_code", "portal_access", "reps", "phone", "product", "size", "thickness", "length", "grade", "standard",
                 "brand", "qty", "delivery_date", "remarks", "status", "source", "lang", "wa_confirm"]
 
+# friendly column titles for the Excel export (same order/keys as ENQ_CSV_COLS, plus a leading running Sr. No.)
+ENQ_XLSX_LABELS = {"no": "Enquiry No.", "created": "Date & Time", "name": "Customer Name", "company": "Company", "gst": "GST No.",
+                    "uc_code": "UC Code", "portal_access": "Portal Access", "reps": "Representative(s)", "phone": "Phone",
+                    "product": "Product", "size": "Size", "thickness": "Thickness", "length": "Length", "grade": "Grade",
+                    "standard": "Standard", "brand": "Brand", "qty": "Qty", "delivery_date": "Delivery Date", "remarks": "Remarks",
+                    "status": "Status", "source": "Source", "lang": "Language", "wa_confirm": "WhatsApp Confirmation"}
+
 def enquiry_csv_rows(e):          # one CSV line per product (extra products repeat the enquiry details) - shared by the bulk and per-row CSV export
     def rowvals(e, it=None):
         d = {**e, **(it or {})}
@@ -774,6 +781,74 @@ def enquiry_csv(no):
     for r in enquiry_csv_rows(e): w.writerow(r)
     return Response("\ufeff" + out.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f"attachment; filename=enquiry_{no}.csv"})
+
+def build_enquiries_xlsx(enquiries):
+    """Builds a clean, professional-looking .xlsx workbook for the enquiries list:
+       Sr. No. + every field from ENQ_CSV_COLS, bold coloured header, auto-sized columns,
+       a real date/time value (not a narrow-column '####' text), borders, frozen header + filter."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.utils import get_column_letter
+    from datetime import datetime as _dt
+
+    wb = Workbook(); ws = wb.active; ws.title = "Enquiries"
+    headers = ["Sr. No."] + [ENQ_XLSX_LABELS.get(c, c.title()) for c in ENQ_CSV_COLS]
+    ws.append(headers)
+
+    hdr_fill = PatternFill("solid", fgColor="26399E")
+    hdr_font = Font(color="FFFFFF", bold=True, size=11)
+    thin = Side(style="thin", color="D3D7EC")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    for cell in ws[1]:
+        cell.fill = hdr_fill; cell.font = hdr_font; cell.border = border
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    ws.row_dimensions[1].height = 24
+
+    sr = 0
+    for e in enquiries:
+        for r in enquiry_csv_rows(e):
+            sr += 1
+            row = [sr]
+            for c, v in zip(ENQ_CSV_COLS, r):
+                if c == "created" and e.get("created"):
+                    v = e["created"] if isinstance(e["created"], _dt) else v     # real datetime -> proper Excel date cell, not plain text
+                row.append(v if v not in (None, "") else "-")
+            ws.append(row)
+
+    last = ws.max_row
+    for ri in range(2, last + 1):
+        created_cell = ws.cell(row=ri, column=3)
+        if isinstance(created_cell.value, _dt): created_cell.number_format = "dd-mmm-yyyy hh:mm"
+        for ci in range(1, len(headers) + 1):
+            cell = ws.cell(row=ri, column=ci)
+            cell.border = border
+            cell.alignment = Alignment(vertical="center", wrap_text=(ci in (11, 20)))   # wrap long Product / Remarks text only
+        if ri % 2 == 0:
+            for ci in range(1, len(headers) + 1): ws.cell(row=ri, column=ci).fill = PatternFill("solid", fgColor="F3F4F8")
+
+    # auto-fit column widths from header + content, with sensible min/max so dates & long text never show as '####'
+    MIN_W, MAX_W = 10, 42
+    for ci, head in enumerate(headers, 1):
+        longest = len(str(head))
+        for ri in range(2, last + 1):
+            val = ws.cell(row=ri, column=ci).value
+            txt = val.strftime("%d-%b-%Y %H:%M") if isinstance(val, _dt) else str(val if val is not None else "")
+            longest = max(longest, len(txt))
+        ws.column_dimensions[get_column_letter(ci)].width = max(MIN_W, min(MAX_W, longest + 3))
+    ws.column_dimensions["A"].width = 8          # Sr. No. stays compact
+
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{last}"
+
+    buf = io.BytesIO(); wb.save(buf); buf.seek(0)
+    return buf.getvalue()
+
+@app.route("/admin/enquiries/export.xlsx")
+@admin_required
+def export_xlsx():
+    data = build_enquiries_xlsx(find_enquiries())
+    return Response(data, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": "attachment; filename=enquiries.xlsx"})
 
 @app.route("/admin/enquiries/export.pdf")
 @admin_required

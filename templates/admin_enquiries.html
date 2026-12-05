@@ -11,7 +11,7 @@
 .eq-tab em{font-style:normal;font-size:12px;font-weight:700;background:#e2e5f7;color:#474f7b;border-radius:20px;padding:1px 8px;min-width:22px;text-align:center}
 .eq-tab.on{background:var(--blue);color:#fff;box-shadow:0 2px 6px #26399e40}
 .eq-tab.on em{background:#ffffff30;color:#fff}
-.eq-exp{display:flex;gap:8px}
+.eq-exp{display:flex;gap:8px;flex-wrap:wrap}
 .eq-exp a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#fff;border:1px solid #d3d7ec;color:var(--blue);font-weight:600;font-size:13px;text-decoration:none}
 .eq-exp a:hover{background:var(--eq-soft)}
 .eq-search{display:flex;gap:8px;margin-top:12px}
@@ -136,6 +136,7 @@
     {% for st in ['New','Quoted','Closed'] %}<a class="eq-tab {{'on' if status==st}}" href="/admin/enquiries?status={{st}}&q={{q}}">{{st}} <em>{{counts[st]}}</em></a>{% endfor %}
    </div>
    <div class="eq-exp">
+    <a href="/admin/enquiries/export.xlsx?status={{status}}&q={{q}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Export Excel</a>
     <a href="/admin/enquiries/export.csv?status={{status}}&q={{q}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Export CSV</a>
     <a href="/admin/enquiries/export.pdf?status={{status}}&q={{q}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Export PDF</a>
    </div>
