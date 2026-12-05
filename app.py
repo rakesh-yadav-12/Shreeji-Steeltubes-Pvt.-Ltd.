@@ -850,6 +850,13 @@ def export_xlsx():
     return Response(data, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": "attachment; filename=enquiries.xlsx"})
 
+@app.route("/admin/enquiries/<int:no>.xlsx")
+@admin_required
+def enquiry_xlsx(no):
+    e = database().enquiries.find_one({"no": no}) or abort(404)
+    return Response(build_enquiries_xlsx([e]), mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f"attachment; filename=enquiry_{no}.xlsx"})
+
 @app.route("/admin/enquiries/export.pdf")
 @admin_required
 def export_pdf():
