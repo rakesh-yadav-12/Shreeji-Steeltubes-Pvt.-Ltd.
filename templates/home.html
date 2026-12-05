@@ -2213,8 +2213,26 @@ function endSplash(instant){const s=document.getElementById('splash');if(started
  // input feel like it "isn't there yet" right after a fresh login on a phone.
  const done=()=>{s.remove();
   const d=document.createElement('div');d.className='day';d.textContent='Today';msgs.appendChild(d);
-  const m={type:'text',text:'👋 Welcome to *Shreeji SteelTubes Pvt. Ltd.*\nType *Hi* to get started.',chips:[['Hi','hi']],ph:'Type a message…'};render(m);LOG.push({b:m});saveLog();ui([m])};
+  const m={type:'text',text:'👋 Welcome to *Shreeji SteelTubes Pvt. Ltd.*\nType *Hi* to get started.',chips:[['Hi','hi']],ph:'Type a message…'};render(m);LOG.push({b:m});saveLog();ui([m]);try{welcomeVoice()}catch(e){}};
  if(instant){s.style.pointerEvents='none';done()}else setTimeout(done,450)}
+/* Spoken welcome: says the greeting out loud once, right when the welcome bubble first appears.
+   Uses the browser's own text-to-speech (no API key). Browsers (Chrome / Safari / Edge) block sound before the visitor has touched the
+   page, so we try straight away and, if the browser refuses, speak on the visitor's very first tap / click / key press instead. */
+function welcomeVoice(){
+ if(window.__WV||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
+ window.__WV=1;
+ const TXT='Welcome to Shreeji SteelTubes Private Limited. Type Hi to get started.',EV=['pointerdown','touchstart','keydown'];
+ let started=false,armed=false,gesture=false;
+ const say=()=>{try{const ss=window.speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(TXT);
+   u.lang='en-IN';u.rate=.95;u.pitch=1;u.volume=1;
+   const vs=ss.getVoices?ss.getVoices():[],v=vs.find(x=>/en[-_]IN/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
+   u.onstart=()=>{started=true};u.onerror=()=>{if(!started&&!gesture)arm()};
+   ss.speak(u)}catch(e){}};
+ const arm=()=>{if(armed||started)return;armed=true;
+   const go=()=>{EV.forEach(e=>document.removeEventListener(e,go,true));if(started)return;gesture=true;say()};
+   EV.forEach(e=>document.addEventListener(e,go,true))};
+ say();setTimeout(()=>{if(!started)arm()},1200)}
+
 /* page REFRESH (F5 / reload / pull-down) = fresh conversation: the old chat is wiped here and on the server, while the screen you are on stays open.
    Back / forward / reopening a closed tab still keep the chat. */
 let _RL=false;
